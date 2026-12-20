@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_PATH: /data/potluck.db
+      TEST_HOOKS: ${TEST_HOOKS:-0}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
+    volumes:
+      - potluck-data:/data
+
+volumes:
+  potluck-data:

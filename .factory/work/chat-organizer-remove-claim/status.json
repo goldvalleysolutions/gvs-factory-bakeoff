@@ -7,7 +7,7 @@
     "ui",
     "security"
   ],
-  "stage": "build",
+  "stage": "test",
   "status": "running",
   "approved": true,
   "round": 3,
@@ -22,8 +22,8 @@
   },
   "budget": {
     "estimateUsd": 12,
-    "spentUsd": 2.25,
-    "minutes": 21,
+    "spentUsd": 2.7,
+    "minutes": 29,
     "warned": false
   },
   "questions": [],
@@ -60,9 +60,13 @@
     {
       "at": "2026-12-21T22:02:49.753Z",
       "stage": "build"
+    },
+    {
+      "at": "2026-12-21T22:04:27.661Z",
+      "stage": "test"
     }
   ],
   "createdAt": "2026-12-21T21:47:56.711Z",
-  "updatedAt": "2026-12-21T22:04:27.409Z",
+  "updatedAt": "2026-12-21T22:04:27.661Z",
   "approvedAt": "2026-12-21T21:49:55.621Z"
 }

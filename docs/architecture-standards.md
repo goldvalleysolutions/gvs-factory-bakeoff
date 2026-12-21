@@ -31,9 +31,9 @@ Reference slice, end to end: claiming a slot.
 | BE-003 | Services throw `AppError` with an `ErrorCode`; `handle()` turns it into `{ error: { code, message } }` with the matching status. New codes are added to `lib/errors.ts` with their status. | must | `lib/errors.ts` |
 | BE-004 | SQL lives only in `lib/db/*-repo.ts`, with bound parameters. No string-built values. | must | `lib/db/claims-repo.ts` |
 | BE-005 | Schema changes are a new numbered file in `db/migrations/` (`NNN_name.sql`). Never edit an applied migration. | must | `db/migrations/001_init.sql` |
-| BE-006 | Organizer actions call `assertOrganizer(event, key)`; claim actions call `assertClaimOwner(claim, key)`. Keys arrive in the `x-organizer-key` and `x-claim-key` headers (read with `organizerKeyFrom` / `claimKeyFrom`) and are compared with `keysMatch`. | must | `lib/services/access.ts` |
+| BE-006 | Organizer actions call `assertOrganizer(event, key)`; claim actions call `assertClaimOwner(claim, key)`. Keys arrive in the `x-organizer-key` and `x-claim-key` headers (read with `organizerKeyFrom` / `claimKeyFrom`) and are compared with `keysMatch`. Waitlist actions call `assertWaitlistOwner(entry, key)`, with the key in the `x-waitlist-key` header. | must | `lib/services/access.ts` |
 | BE-007 | Public responses never include `organizer_key`, `claim_key` or guest emails. Map rows to public shapes in the service. | must | `getEventView` in `lib/services/events.ts` |
-| BE-008 | Writes that touch more than one row run in `getDb().transaction()`. | must | `claimSlot` |
+| BE-008 | Writes that touch more than one row run in `getDb().transaction()`. Removing a claim and promoting from that slot's waitlist are one transaction (`removeClaim` → `promoteWaiting`); emails go out after it commits. | must | `claimSlot` |
 | BE-009 | Email goes through `sendEmail()` in `lib/mailer.ts`. Links in emails use `publicBaseUrl()`. | must | `claimSlot` |
 | BE-010 | API JSON uses camelCase; database columns use snake_case. Repos return rows, services return API shapes. | should | `lib/db/types.ts` |
 | BE-011 | Test-only endpoints live under `/api/test-hooks/` and call `assertTestHooksEnabled()`. | must | `app/api/test-hooks/reset/route.ts` |
@@ -62,3 +62,4 @@ Reference slice, end to end: claiming a slot.
 | --- | --- | --- |
 | 2026-12-21 | Baseline written by `gvs-init`. BE-001 to BE-011 moved from `docs/patterns.md` unchanged; BE-012 to BE-014, ID-001 to ID-003 and EM-001 to EM-002 added from the existing code. Assumptions noted in the gvs-init summary: plain secret-link identity, no accounts (ID-001); outbox-only email until a provider is chosen (EM-001, EM-002). | Product owner |
 | 2026-12-21 | ID-003 widened to allow the claim owner's own private link and their own confirmation email (brief `docs/briefs/2026-12-21-edit-claims.md`). | Product owner |
+| 2026-12-21 | BE-006 adds `assertWaitlistOwner` and `x-waitlist-key`; BE-008 adds claim removal + waitlist promotion as one transaction (brief `docs/briefs/2026-12-21-waitlist.md`). | Product owner |

@@ -5,6 +5,10 @@ export function organizerKeyFrom(request: Request): string | null {
   return request.headers.get("x-organizer-key");
 }
 
+export function waitlistKeyFrom(request: Request): string | null {
+  return request.headers.get("x-waitlist-key");
+}
+
 export function claimKeyFrom(request: Request): string | null {
   return request.headers.get("x-claim-key");
 }

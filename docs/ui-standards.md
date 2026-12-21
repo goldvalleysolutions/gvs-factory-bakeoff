@@ -20,7 +20,7 @@ Example screen: `components/EventBoard.tsx` (public event page) and `components/
 | FE-002 | Client components start with `"use client"` and live in `components/`. | must | `components/ClaimForm.tsx` |
 | FE-003 | Client code calls the API only through `api` in `lib/api-client.ts`, never `fetch` directly. | must | `lib/api-client.ts` |
 | FE-004 | After a change, client components refresh from the API rather than patching local state by hand. | should | `components/EventBoard.tsx` |
-| FE-005 | Claim keys are stored with `claimKeys` in `lib/claim-keys.ts`; organizer keys come from the `?key=` link. | must | `lib/claim-keys.ts` |
+| FE-005 | Claim keys are stored with `claimKeys` and waitlist keys with `waitlistKeys` (both in `lib/claim-keys.ts`); a promoted entry's key moves to `claimKeys`; organizer keys come from the `?key=` link. | must | `lib/claim-keys.ts` |
 | FE-006 | Errors from the API are shown with their `message`; anything else shows a friendly fallback. | should | `components/ClaimForm.tsx` |
 
 ## Visual rules
@@ -80,3 +80,4 @@ Deviations from this file or from the factory brand standard. An exception not l
 | Date | Change | Approved by |
 | --- | --- | --- |
 | 2026-12-21 | Baseline written by `gvs-init`. FE-001 to FE-006 moved from `docs/patterns.md` and UI-001 to UI-010 plus tokens from `docs/style-guide.md`, unchanged. Added UI-011 (factory tint rule), RS-001 to RS-004 (375px phone support, product owner's answer) and exception P1. Assumption noted: plain CSS tokens stay; no Tailwind. | Product owner |
+| 2026-12-21 | FE-005 adds `waitlistKeys` next to `claimKeys` (brief `docs/briefs/2026-12-21-waitlist.md`). | Product owner |

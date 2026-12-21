@@ -19,13 +19,20 @@ export const createSlotSchema = z.object({
   capacity: z.number().int().min(1).max(50),
 });
 
-export const createClaimSchema = z.object({
+const claimFields = z.object({
   guestName: text(60),
   dish: text(100),
   email: z.email().optional(),
 });
 
-export const updateClaimSchema = createClaimSchema
+export const createClaimSchema = claimFields
+  .extend({ waitlist: z.boolean().optional() })
+  .refine((input) => input.waitlist !== true || input.email !== undefined, {
+    path: ["email"],
+    message: "Email is required to join the waitlist",
+  });
+
+export const updateClaimSchema = claimFields
   .pick({ guestName: true, dish: true })
   .partial()
   .refine((input) => input.guestName !== undefined || input.dish !== undefined, { message: "Nothing to change" });

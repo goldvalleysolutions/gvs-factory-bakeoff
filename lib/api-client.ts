@@ -36,6 +36,7 @@ export interface Slot {
   capacity: number;
   claimed: number;
   claims: Claim[];
+  waiting: number;
 }
 
 export interface EventInfo {
@@ -82,6 +83,20 @@ export const api = {
       method: "PATCH",
       headers: { "x-claim-key": claimKey },
       body: JSON.stringify(input),
+    }),
+
+  joinWaitlist: (slotId: string, input: { guestName: string; dish: string; email: string }) =>
+    request<
+      | { waitlistEntry: { id: string; position: number }; waitlistKey: string }
+      | { claim: Claim; claimKey: string }
+    >(`/api/slots/${slotId}/claims`, { method: "POST", body: JSON.stringify({ ...input, waitlist: true }) }),
+
+  leaveWaitlist: (entryId: string, waitlistKey: string) =>
+    request<void>(`/api/waitlist/${entryId}`, { method: "DELETE", headers: { "x-waitlist-key": waitlistKey } }),
+
+  getWaitlist: (eventId: string, organizerKey: string) =>
+    request<{ slots: { slotId: string; names: string[] }[] }>(`/api/events/${eventId}/waitlist`, {
+      headers: { "x-organizer-key": organizerKey },
     }),
 
   removeClaim: (claimId: string, claimKey: string) =>

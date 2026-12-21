@@ -9,15 +9,19 @@
 
 ## Checks at hand-off
 
-| Check | Result |
-| --- | --- |
-| Lint |  |
-| Typecheck |  |
-| Unit and integration tests |  |
-| E2E |  |
-| Build |  |
-| Dependency audit |  |
-| Secret scan |  |
+Gate round 1, PASS at `2936c8e`.
+
+| Check | Result | Detail |
+| --- | --- | --- |
+| protected paths | pass |  |
+| install | pass | `npm ci` · 11s |
+| lint | pass | `npm run lint` · 2s |
+| typecheck | pass | `npm run typecheck` · 2s |
+| test | pass | `npm test` · 1s |
+| e2e | pass | `npm run test:e2e` · 6s |
+| build | pass | `npm run build` · 3s |
+| audit | pass | `npm audit --audit-level=high` · 0s |
+| secrets | pass | `gitleaks detect --no-banner` · 1s |
 
 ## Review findings
 

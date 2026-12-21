@@ -25,9 +25,8 @@ export function claimSlot(slotId: string, input: CreateClaimInput): { claim: Cla
       created_at: new Date().toISOString(),
     };
     claimsRepo.insert(row);
-    slotsRepo.incrementClaimed(slotId);
     return { row, slot };
-  })();
+  }).immediate();
 
   if (result.row.email) {
     const event = eventsRepo.findById(result.slot.event_id);

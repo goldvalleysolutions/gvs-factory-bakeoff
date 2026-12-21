@@ -14,6 +14,7 @@ export interface SlotRow {
   category: string;
   label: string;
   capacity: number;
+  /** Number of claims on the slot, counted from the claims table on read (BE-023). Never stored. */
   claimed_count: number;
   position: number;
   created_at: string;

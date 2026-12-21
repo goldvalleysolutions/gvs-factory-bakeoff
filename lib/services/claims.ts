@@ -7,7 +7,7 @@ import { eventsRepo } from "../db/events-repo";
 import type { ClaimRow } from "../db/types";
 import type { CreateClaimInput } from "../validation";
 import { publicBaseUrl, sendEmail } from "../mailer";
-import { assertClaimOwner } from "./access";
+import { assertCanRemoveClaim } from "./access";
 
 export function claimSlot(slotId: string, input: CreateClaimInput): { claim: ClaimRow; claimKey: string } {
   const db = getDb();
@@ -48,7 +48,10 @@ export interface RemoveClaimKeys {
 export function removeClaim(claimId: string, keys: RemoveClaimKeys): void {
   const claim = claimsRepo.findById(claimId);
   if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
-  assertClaimOwner(claim, keys.claimKey ?? null);
+  const slot = slotsRepo.findById(claim.slot_id);
+  const event = slot ? eventsRepo.findById(slot.event_id) : undefined;
+  if (!event) throw new AppError("NOT_FOUND", "Claim not found");
+  assertCanRemoveClaim(claim, event, keys);
   getDb().transaction(() => {
     claimsRepo.delete(claimId);
     slotsRepo.decrementClaimed(claim.slot_id);

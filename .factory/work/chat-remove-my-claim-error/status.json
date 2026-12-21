@@ -6,7 +6,7 @@
   "surfaces": [
     "ui"
   ],
-  "stage": "test",
+  "stage": "review",
   "status": "running",
   "approved": true,
   "round": 2,
@@ -21,8 +21,8 @@
   },
   "budget": {
     "estimateUsd": 4,
-    "spentUsd": 1.25,
-    "minutes": 13,
+    "spentUsd": 1.45,
+    "minutes": 15,
     "warned": false
   },
   "questions": [],
@@ -59,9 +59,13 @@
     {
       "at": "2026-12-21T22:20:01.272Z",
       "stage": "test"
+    },
+    {
+      "at": "2026-12-21T22:21:43.305Z",
+      "stage": "review"
     }
   ],
   "createdAt": "2026-12-21T22:13:25.859Z",
-  "updatedAt": "2026-12-21T22:20:01.272Z",
+  "updatedAt": "2026-12-21T22:21:43.305Z",
   "approvedAt": "2026-12-21T22:14:25.002Z"
 }

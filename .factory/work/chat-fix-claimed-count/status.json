@@ -7,7 +7,7 @@
     "ui",
     "data"
   ],
-  "stage": "build",
+  "stage": "test",
   "status": "running",
   "approved": true,
   "round": 1,
@@ -22,8 +22,8 @@
   },
   "budget": {
     "estimateUsd": 4,
-    "spentUsd": 0.5,
-    "minutes": 8,
+    "spentUsd": 1,
+    "minutes": 11,
     "warned": false
   },
   "questions": [],
@@ -44,9 +44,13 @@
       "at": "2026-12-21T21:11:29.316Z",
       "stage": "build",
       "note": "approved"
+    },
+    {
+      "at": "2026-12-21T21:13:38.761Z",
+      "stage": "test"
     }
   ],
   "createdAt": "2026-12-21T21:10:16.544Z",
-  "updatedAt": "2026-12-21T21:13:24.942Z",
+  "updatedAt": "2026-12-21T21:13:38.761Z",
   "approvedAt": "2026-12-21T21:11:29.316Z"
 }

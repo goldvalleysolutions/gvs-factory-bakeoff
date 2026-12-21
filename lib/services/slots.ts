@@ -15,7 +15,6 @@ export function addSlot(eventId: string, organizerKey: string | null, input: Cre
     category: input.category,
     label: input.label,
     capacity: input.capacity,
-    claimed_count: 0,
     position: slotsRepo.nextPosition(eventId),
     created_at: new Date().toISOString(),
   };

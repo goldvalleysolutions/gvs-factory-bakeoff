@@ -71,6 +71,12 @@ export function getEventView(id: string): { event: PublicEvent; slots: PublicSlo
   const event = getEventOrThrow(id);
   const slots = slotsRepo.listByEvent(id);
   const claims = claimsRepo.listBySlotIds(slots.map((s) => s.id));
+  const claimsFor = (slotId: string) => {
+    const list = claims
+      .filter((c) => c.slot_id === slotId)
+      .map((c) => ({ id: c.id, guestName: c.guest_name, dish: c.dish }));
+    return { claimed: list.length, claims: list };
+  };
   return {
     event: toPublicEvent(event),
     slots: slots.map((s) => ({
@@ -78,10 +84,8 @@ export function getEventView(id: string): { event: PublicEvent; slots: PublicSlo
       category: s.category,
       label: s.label,
       capacity: s.capacity,
-      claimed: s.claimed_count,
-      claims: claims
-        .filter((c) => c.slot_id === s.id)
-        .map((c) => ({ id: c.id, guestName: c.guest_name, dish: c.dish })),
+      // The count is always the number of listed claims, so the two can't disagree.
+      ...claimsFor(s.id),
     })),
   };
 }

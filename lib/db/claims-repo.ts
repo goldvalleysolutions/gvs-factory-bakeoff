@@ -15,6 +15,12 @@ export const claimsRepo = {
     return getDb().prepare("SELECT * FROM claims WHERE id = ?").get(id) as ClaimRow | undefined;
   },
 
+  /** How many claims a slot has. The slot's count always comes from here, never a stored counter. */
+  countBySlot(slotId: string): number {
+    const row = getDb().prepare("SELECT COUNT(*) AS n FROM claims WHERE slot_id = ?").get(slotId) as { n: number };
+    return row.n;
+  },
+
   listBySlotIds(slotIds: string[]): ClaimRow[] {
     if (slotIds.length === 0) return [];
     const marks = slotIds.map(() => "?").join(", ");

@@ -12,10 +12,10 @@
   "round": 2,
   "gate": {
     "result": "PASS",
-    "commit": "7ed1b8e599d02dd07b444d26194077771b1b6cec",
+    "commit": "cc18e35b9aa901f5cf6887b9bbd64d9d20f2569d",
     "round": 2,
     "synced": false,
-    "at": "2026-12-21T22:19:58.317Z",
+    "at": "2026-12-21T22:22:22.469Z",
     "failedAt": null,
     "file": "gate-r2.md"
   },
@@ -66,6 +66,6 @@
     }
   ],
   "createdAt": "2026-12-21T22:13:25.859Z",
-  "updatedAt": "2026-12-21T22:21:43.305Z",
+  "updatedAt": "2026-12-21T22:22:22.469Z",
   "approvedAt": "2026-12-21T22:14:25.002Z"
 }

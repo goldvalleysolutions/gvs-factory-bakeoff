@@ -7,18 +7,18 @@
     "ui",
     "security"
   ],
-  "stage": "review",
+  "stage": "ship",
   "status": "running",
   "approved": true,
   "round": 3,
   "gate": {
     "result": "PASS",
-    "commit": "63ed6013fcc07c47189fcef69868692e08f3d308",
+    "commit": "b28f0a687a7bdd6ad1bf5b6c67bc4ceb899a133f",
     "round": 3,
-    "synced": false,
-    "at": "2026-12-21T22:04:27.409Z",
+    "synced": true,
+    "at": "2026-12-21T22:10:31.785Z",
     "failedAt": null,
-    "file": "gate-r3.md"
+    "file": "gate-r3-synced.md"
   },
   "budget": {
     "estimateUsd": 12,
@@ -68,9 +68,13 @@
     {
       "at": "2026-12-21T22:08:48.668Z",
       "stage": "review"
+    },
+    {
+      "at": "2026-12-21T22:10:39.393Z",
+      "stage": "ship"
     }
   ],
   "createdAt": "2026-12-21T21:47:56.711Z",
-  "updatedAt": "2026-12-21T22:09:30.641Z",
+  "updatedAt": "2026-12-21T22:10:39.393Z",
   "approvedAt": "2026-12-21T21:49:55.621Z"
 }

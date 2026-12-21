@@ -123,7 +123,8 @@ select.control option { color: #111; }
 }
 .slot-label { font-weight: 600; }
 .claim-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; font-size: 14px; color: var(--text-muted); }
-.claim-list li { display: flex; align-items: center; gap: var(--space-2); padding: 2px 0; }
+.claim-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: 2px 0; }
+.claim-actions { display: inline-flex; gap: var(--space-2); flex-wrap: wrap; }
 
 .link-box { display: flex; gap: var(--space-2); align-items: center; }
 .link-box .control { flex: 1; min-width: 0; font-size: 13px; }
@@ -131,3 +132,13 @@ select.control option { color: #111; }
 .notice { padding: var(--space-3); border-radius: var(--radius-control); background: rgb(var(--gold-rgb) / 0.1); border: 1px solid rgb(var(--gold-rgb) / 0.4); }
 .error-text { color: var(--danger); font-size: 14px; }
 .flush { margin: 0; }
+
+/* RS-001 to RS-003: phones from 375px. Desktop above 640px is unchanged (RS-002). */
+@media (max-width: 640px) {
+  .page { padding: var(--space-5) var(--space-4) var(--space-6); }
+  .panel { padding: var(--space-4); }
+  .hero-title { font-size: 30px; }
+  .slot-row { grid-template-columns: 1fr; gap: var(--space-2); }
+  .slot-label, .claim-text, .hero-title, .panel-title { overflow-wrap: anywhere; }
+  .btn { min-height: 40px; }
+}

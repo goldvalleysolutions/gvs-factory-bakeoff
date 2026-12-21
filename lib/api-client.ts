@@ -77,6 +77,13 @@ export const api = {
   claimSlot: (slotId: string, input: { guestName: string; dish: string; email?: string }) =>
     request<{ claim: Claim; claimKey: string }>(`/api/slots/${slotId}/claims`, { method: "POST", body: JSON.stringify(input) }),
 
+  updateClaim: (claimId: string, claimKey: string, input: { guestName?: string; dish?: string }) =>
+    request<{ claim: Claim }>(`/api/claims/${claimId}`, {
+      method: "PATCH",
+      headers: { "x-claim-key": claimKey },
+      body: JSON.stringify(input),
+    }),
+
   removeClaim: (claimId: string, claimKey: string) =>
     request<void>(`/api/claims/${claimId}`, { method: "DELETE", headers: { "x-claim-key": claimKey } }),
 };

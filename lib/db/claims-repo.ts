@@ -29,6 +29,13 @@ export const claimsRepo = {
       .all(...slotIds) as ClaimRow[];
   },
 
+  /** Updates only the fields given. */
+  update(id: string, fields: { guest_name?: string; dish?: string }): void {
+    getDb()
+      .prepare("UPDATE claims SET guest_name = COALESCE(?, guest_name), dish = COALESCE(?, dish) WHERE id = ?")
+      .run(fields.guest_name ?? null, fields.dish ?? null, id);
+  },
+
   delete(id: string): void {
     getDb().prepare("DELETE FROM claims WHERE id = ?").run(id);
   },

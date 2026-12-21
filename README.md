@@ -22,6 +22,7 @@ The database is a SQLite file at `DATABASE_PATH` (default `./data/potluck.db`; `
 - An organizer creates an event and gets a public link and a private organizer link.
 - With the organizer link, they edit the event and add slots: "2 mains", "3 desserts".
 - Guests open the public link and claim a slot with their name, dish and an optional email.
+- Each claim gets a private link, `/c/:claimId?key=…`, shown once after signing up and included in the confirmation email. With it, the guest can change their name or dish, or remove the claim, from any device.
 
 ## API
 
@@ -33,6 +34,7 @@ The database is a SQLite file at `DATABASE_PATH` (default `./data/potluck.db`; `
 | POST | `/api/events/:id/slots` | Organizer | `{ category, label, capacity }` |
 | DELETE | `/api/events/:id/slots/:slotId` | Organizer | |
 | POST | `/api/slots/:slotId/claims` | Anyone | `{ guestName, dish, email? }`; returns `{ claim, claimKey }`; 409 `SLOT_FULL` when covered |
+| PATCH | `/api/claims/:claimId` | Claim owner | `x-claim-key` header; `{ guestName?, dish? }` (at least one); returns `{ claim }` |
 | DELETE | `/api/claims/:claimId` | Claim owner | `x-claim-key` header |
 | GET | `/api/test-hooks/outbox` | Tests | Only with `TEST_HOOKS=1` |
 | POST | `/api/test-hooks/reset` | Tests | Only with `TEST_HOOKS=1`; empties every table |

@@ -25,7 +25,13 @@ export const createClaimSchema = z.object({
   email: z.email().optional(),
 });
 
+export const updateClaimSchema = createClaimSchema
+  .pick({ guestName: true, dish: true })
+  .partial()
+  .refine((input) => input.guestName !== undefined || input.dish !== undefined, { message: "Nothing to change" });
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type CreateSlotInput = z.infer<typeof createSlotSchema>;
 export type CreateClaimInput = z.infer<typeof createClaimSchema>;
+export type UpdateClaimInput = z.infer<typeof updateClaimSchema>;

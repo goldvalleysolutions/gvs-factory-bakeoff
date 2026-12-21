@@ -47,7 +47,7 @@ Reference slice, end to end: claiming a slot.
 | --- | --- | --- |
 | ID-001 | Potluck has no accounts or logins. Who you are is proven by a secret link: the organizer key (from the organizer link) and the claim key (returned when you claim, kept in the browser). New features fit this model. | must |
 | ID-002 | Every new write endpoint names who may call it (anyone, organizer, claim owner, tests) and enforces it with BE-006 or BE-011. | must |
-| ID-003 | Keys never appear in logs, emails to other people, public responses or URLs other than the organizer's own link. | must |
+| ID-003 | Keys never appear in logs, emails to other people, public responses or URLs other than the organizer's own link and the claim owner's own private link (`/c/:claimId?key=`, built by `privateClaimPath()`). The claim owner's private link may appear only on screen right after they sign up and in their own confirmation email. | must |
 
 ## Email
 
@@ -61,3 +61,4 @@ Reference slice, end to end: claiming a slot.
 | Date | Change | Approved by |
 | --- | --- | --- |
 | 2026-12-21 | Baseline written by `gvs-init`. BE-001 to BE-011 moved from `docs/patterns.md` unchanged; BE-012 to BE-014, ID-001 to ID-003 and EM-001 to EM-002 added from the existing code. Assumptions noted in the gvs-init summary: plain secret-link identity, no accounts (ID-001); outbox-only email until a provider is chosen (EM-001, EM-002). | Product owner |
+| 2026-12-21 | ID-003 widened to allow the claim owner's own private link and their own confirmation email (brief `docs/briefs/2026-12-21-edit-claims.md`). | Product owner |

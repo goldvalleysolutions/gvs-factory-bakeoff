@@ -18,7 +18,7 @@ export function EventBoard({ initial }: { initial: EventView }) {
   // Claim id → claim key, for the claims this browser made or opened (FE-005).
   const [mine, setMine] = useState<Map<string, string>>(new Map());
   // The private link for a claim made just now. Kept in memory only, so it's shown once.
-  const [justClaimed, setJustClaimed] = useState<string | null>(null);
+  const [justClaimed, setJustClaimed] = useState<{ claimId: string; url: string } | null>(null);
 
   const refresh = async () => setView(await api.getEvent(initial.event.id));
 
@@ -37,6 +37,8 @@ export function EventBoard({ initial }: { initial: EventView }) {
     const key = claimKeys.get(claimId);
     if (!key) return;
     await api.removeClaim(claimId, key);
+    // The private link for a removed claim no longer works, so stop showing it.
+    setJustClaimed((shown) => (shown?.claimId === claimId ? null : shown));
     claimKeys.forget(claimId);
     await refresh();
   }
@@ -67,7 +69,7 @@ export function EventBoard({ initial }: { initial: EventView }) {
               You&apos;re signed up. Keep this link: it&apos;s the only way to change or remove your claim from another
               device. Anyone who has it can change your claim, so don&apos;t share it.
             </p>
-            <CopyLink label="Your private link" url={justClaimed} />
+            <CopyLink label="Your private link" url={justClaimed.url} />
             <div>
               <Button type="button" variant="ghost" onClick={() => setJustClaimed(null)}>
                 Done
@@ -91,7 +93,7 @@ export function EventBoard({ initial }: { initial: EventView }) {
                 onClose={() => setOpenSlot(null)}
                 onClaimed={async (claimId, claimKey) => {
                   setOpenSlot(null);
-                  setJustClaimed(`${window.location.origin}${privateClaimPath(claimId, claimKey)}`);
+                  setJustClaimed({ claimId, url: `${window.location.origin}${privateClaimPath(claimId, claimKey)}` });
                   await refresh();
                 }}
                 onRemove={removeClaim}

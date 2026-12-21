@@ -170,3 +170,24 @@ test("the event page and the private page fit a 375px phone", async ({ page, req
   await expect(page.getByLabel("Your name")).toBeVisible();
   expect(await overflow()).toEqual({ scrolls: false, past: [] });
 });
+
+test("removing the claim from the event page also hides its private link", async ({ page, request }) => {
+  const { eventId } = await makeEvent(request);
+  await page.goto(`/e/${eventId}`);
+  await signUp(page, "Ana", "Rolls");
+  await page.getByRole("button", { name: "Remove my claim" }).click();
+  await expect(page.getByText("Ana: Rolls")).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Your private link" })).toHaveCount(0);
+  await expect(page.getByText("Keep this link")).toHaveCount(0);
+});
+
+test("removing an earlier claim keeps the newer claim's private link", async ({ page, request }) => {
+  const { eventId } = await makeEvent(request);
+  await page.goto(`/e/${eventId}`);
+  await signUp(page, "Ana", "Rolls");
+  await page.getByRole("button", { name: "Done" }).click();
+  await signUp(page, "Ben", "Bagels");
+  await page.getByRole("listitem").filter({ hasText: "Ana: Rolls" }).getByRole("button", { name: "Remove my claim" }).click();
+  await expect(page.getByText("Ana: Rolls")).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Your private link" })).toBeVisible();
+});

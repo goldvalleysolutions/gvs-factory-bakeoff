@@ -1,0 +1,45 @@
+# When the factory may merge its own pull request. Change it on the base branch with /factory-update;
+# the gate refuses a branch that edits this file.
+#
+# mode:
+#   off     the factory never checks; you review and merge every PR
+#   advise  the factory checks and the approver writes a decision, then asks you; say "merge" and it merges (start here)
+#   auto    the factory merges when the rules below and the approver both pass; otherwise it asks you one question
+mode: advise
+
+auto_merge_max_tier: 1      # tier 0 and 1 only
+merge_method: squash        # squash | merge | rebase
+
+# Any of these surfaces, recorded at intake, sends the PR to you.
+escalate_surfaces: [security, payments, data, infra]
+
+# Any changed file matching these sends the PR to you.
+escalate_paths:
+  - "**/migrations/**"
+  - "**/*.sql"
+  - ".github/**"
+  - "bitbucket-pipelines.yml"
+  - "**/Dockerfile"
+  - "infra/**"
+  - "terraform/**"
+  - "package.json"
+  - "package-lock.json"
+  - "pnpm-lock.yaml"
+  - "yarn.lock"
+  - "requirements*.txt"
+  - "pyproject.toml"
+  - "go.mod"
+  - "**/*.csproj"
+  - "**/auth/**"
+  - "**/payments/**"
+  - ".env*"
+  - "db/migrations/**"
+  - "lib/db/**"
+  - "lib/claim-keys.ts"
+  - "lib/keys.ts"
+  - "lib/test-hooks.ts"
+  - "app/api/test-hooks/**"
+  - "docker-compose.yml"
+  - "next.config.ts"
+
+escalate_over_estimate: true  # spend past the approved estimate sends the PR to you

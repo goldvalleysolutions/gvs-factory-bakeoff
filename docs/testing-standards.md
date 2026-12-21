@@ -32,7 +32,6 @@ The factory's "opt-in live-provider smoke test" item does not apply: Potluck cal
 | Where | Rule | Problem |
 | --- | --- | --- |
 | `e2e/`, `playwright.config.ts` | TS-006, TS-007 | Suite is in `e2e/`, desktop only, with no screenshot or trace on failure. Recommended as the first Fast-lane brief: move to `tests/e2e/`, add the mobile project, turn on screenshots and traces. Until then `.verify-local.env` sets `VERIFY_E2E_CMD` so the suite still runs. |
-| `tests/unit/claims.test.ts` | TS-003 | No test covers `claimed_count` after a claim is removed (see the BE-012 deviation). |
 
 ## Assumptions recorded at init (2026-12-21)
 
@@ -47,3 +46,4 @@ The human delegated these choices ("use your judgement and note the assumption")
 | Date | Change | Approved by |
 | --- | --- | --- |
 | 2026-12-21 | Baseline from `gvs-init`: carried TS-001…004 from `docs/patterns.md`; added approved shapes, TS-005…009, known deviations. | Human (product owner), 2026-12-21 |
+| 2026-12-21 | Resolved the `claims.test.ts` TS-003 deviation: `claimed_count` is now tested across removals and the recount migration; `e2e/claim-remove.spec.ts` covers the flow. Brief `docs/briefs/2026-12-21-claimed-count-after-remove.md`. | Human (product owner), 2026-12-21 |

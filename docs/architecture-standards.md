@@ -95,7 +95,6 @@ Dependencies point down only: routes → services → repos → database. Compon
 
 | Where | Rule | Problem |
 | --- | --- | --- |
-| `lib/services/claims.ts` `removeClaim` | BE-008, BE-012 | Deletes the claim without decrementing `claimed_count` and outside a transaction, so a removed claim still counts against capacity. |
 | `components/EventBoard.tsx` `removeClaim` | FE-006 | No error handling; a failed removal is silent. |
 
 ## Assumptions recorded at init (2026-12-21)
@@ -112,3 +111,4 @@ The human delegated these choices ("use your judgement and note the assumption")
 | Date | Change | Approved by |
 | --- | --- | --- |
 | 2026-12-21 | Baseline from `gvs-init`: carried BE-001…011 and FE-001…006 from `docs/patterns.md`; added stack table, approved shapes, BE-012, BE-013, SEC-001…006, known deviations. | Human (product owner), 2026-12-21 |
+| 2026-12-21 | Resolved the `removeClaim` deviation (BE-008, BE-012): delete and decrement now share a transaction; `002_recount_claimed.sql` repairs drifted counts. Brief `docs/briefs/2026-12-21-claimed-count-after-remove.md`. | Human (product owner), 2026-12-21 |

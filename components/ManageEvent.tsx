@@ -97,7 +97,9 @@ export function ManageEvent({ initial, organizerKey }: { initial: EventView; org
                 <ul className="claim-list">
                   {slot.claims.map((c) => (
                     <li key={c.id} data-testid="manage-claim">
-                      {c.guestName}: {c.dish}
+                      <span className="claim-text">
+                        {c.guestName}: {c.dish}
+                      </span>
                       <Button
                         variant="danger"
                         type="button"

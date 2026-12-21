@@ -184,3 +184,39 @@ test("another browser sees no remove button on someone else's claim (R6)", async
   await expect(stranger.getByRole("button", { name: /Remove/ })).toHaveCount(0);
   await other.close();
 });
+
+for (const width of [360, 1280]) {
+  test(`long unbroken names and dishes stay inside the panel at ${width}px (E12)`, async ({ page, request }) => {
+    const ev = await createEvent(request, "Long names supper");
+    const slotId = await addSlot(request, ev, "Main dish", 3);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/e/${ev.id}/manage?key=${ev.organizerKey}`);
+    await expect(page.getByTestId("manage-slot")).toHaveCount(1);
+    // At narrow widths the fixed slot grid already scrolls sideways (pre-existing); claims must not add to it.
+    const baseline = Math.max(width, await page.evaluate(() => document.documentElement.scrollWidth));
+    for (let i = 0; i < 3; i++) {
+      const res = await request.post(`/api/slots/${slotId}/claims`, {
+        data: { guestName: `${i}${"N".repeat(59)}`, dish: "D".repeat(100) },
+      });
+      expect(res.status()).toBe(201);
+    }
+
+    await page.reload();
+    await expect(page.getByTestId("manage-claim")).toHaveCount(3);
+
+    const panel = await page.getByTestId("manage-slot").first().locator("xpath=ancestor::*[contains(@class,'panel')][1]").boundingBox();
+    expect(panel).not.toBeNull();
+    const panelRight = Math.max(panel!.x + panel!.width, baseline);
+    for (const claim of await page.getByTestId("manage-claim").all()) {
+      const box = (await claim.getByRole("button", { name: "Remove" }).boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(panelRight + 0.5);
+    }
+    const pill = (await page.getByTestId("manage-slot").first().getByText("3 of 3 claimed").boundingBox())!;
+    for (const claim of await page.getByTestId("manage-claim").all()) {
+      const box = (await claim.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(pill.x + 0.5);
+    }
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(baseline);
+  });
+}

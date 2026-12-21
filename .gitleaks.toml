@@ -1,0 +1,14 @@
+# Default gitleaks rules, minus generated or git-ignored output (Next.js build cache contains random preview keys).
+# Tracked source is always scanned.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated and ignored output"
+paths = [
+  '''(^|/)\.next/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)data/''',
+  '''(^|/)test-results/''',
+  '''(^|/)playwright-report/''',
+]

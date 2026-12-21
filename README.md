@@ -43,5 +43,5 @@ Errors always look like `{ "error": { "code": "SLOT_FULL", "message": "…" } }`
 
 ```bash
 npm run check          # lint, typecheck, unit tests
-npm run test:e2e       # Playwright
+npm run test:e2e       # Playwright (tests/e2e/)
 ```

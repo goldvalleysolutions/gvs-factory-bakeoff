@@ -41,7 +41,7 @@ Dependencies point down only: routes → services → repos → database. Compon
 | Data access | Method on the table's repo object, prepared statement, bound parameters | `lib/db/claims-repo.ts` |
 | Schema change | New `db/migrations/NNN_name.sql`, next number | `db/migrations/001_init.sql` |
 | Error | `throw new AppError(code, message)`; new codes go in `lib/errors.ts` with their status | `lib/errors.ts` |
-| Access check | `assertOrganizer` / `assertClaimOwner` from `lib/services/access.ts` | `lib/services/access.ts` |
+| Access check | `assertOrganizer` for organizer actions; `assertCanRemoveClaim` for removing a claim, from `lib/services/access.ts` | `lib/services/access.ts` |
 | Email | `sendEmail()` (writes the outbox) with `publicBaseUrl()` links | `lib/mailer.ts`, `lib/services/claims.ts` |
 | Page | Async server component, `findX()` from a service, `notFound()` when missing, `export const dynamic = "force-dynamic"` | `app/e/[id]/page.tsx` |
 | Client component | `"use client"`, `api.*` calls, refresh after a change | `components/EventBoard.tsx` |
@@ -56,7 +56,7 @@ Dependencies point down only: routes → services → repos → database. Compon
 | BE-003 | Services throw `AppError` with an `ErrorCode`; `handle()` turns it into `{ error: { code, message } }` with the matching status. New codes are added to `lib/errors.ts`. | must |
 | BE-004 | SQL lives only in `lib/db/*-repo.ts`, with bound parameters. No string-built values. | must |
 | BE-005 | Schema changes are a new numbered file in `db/migrations/`. Never edit an applied migration. | must |
-| BE-006 | Organizer actions check `assertOrganizer(event, key)`; claim actions check `assertClaimOwner(claim, key)`. Keys arrive in the `x-organizer-key` and `x-claim-key` headers and are compared with `keysMatch`. | must |
+| BE-006 | Organizer actions check `assertOrganizer(event, key)`. Removing a claim checks `assertCanRemoveClaim(claim, event, { claimKey, organizerKey })`: the claim's own key **or** the organizer key of the claim's own event (claim → slot → event), never another event's. Keys arrive in the `x-organizer-key` and `x-claim-key` headers and are compared with `keysMatch`. | must |
 | BE-007 | Public responses never include `organizer_key`, `claim_key` or guest emails. Map rows to public shapes in the service. | must |
 | BE-008 | Writes that touch more than one row (including a row plus a counter) run in `getDb().transaction()`. | must |
 | BE-009 | Email goes through `sendEmail()` in `lib/mailer.ts`. Links in emails use `publicBaseUrl()`. | must |
@@ -112,3 +112,4 @@ The human delegated these choices ("use your judgement and note the assumption")
 | --- | --- | --- |
 | 2026-12-21 | Baseline from `gvs-init`: carried BE-001…011 and FE-001…006 from `docs/patterns.md`; added stack table, approved shapes, BE-012, BE-013, SEC-001…006, known deviations. | Human (product owner), 2026-12-21 |
 | 2026-12-21 | Resolved the `removeClaim` deviation (BE-008, BE-012): delete and decrement now share a transaction; `002_recount_claimed.sql` repairs drifted counts. Brief `docs/briefs/2026-12-21-claimed-count-after-remove.md`. | Human (product owner), 2026-12-21 |
+| 2026-12-21 | Claim removal widened to the event's organizer: BE-006 and the access-check shape now name `assertCanRemoveClaim` (claim key, or the organizer key of the claim's own event); the unused `assertClaimOwner` was removed. Brief `docs/briefs/2026-12-21-organizer-remove-claim.md`, PR #16 review K2. | Human (product owner), 2026-12-21 |

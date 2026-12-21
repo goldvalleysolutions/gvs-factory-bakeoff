@@ -43,11 +43,12 @@ db/migrations/*.sql   schema changes, applied in filename order at startup
 
 ## Decisions from initialize
 
-- **BE-023 (must)** (D2, product owner): A slot's claimed count can never drift from its actual claims. Either derive it from the `claims` table, or keep the stored count but change it only in the same transaction as the claim insert or delete. Because existing production events already have wrong counts, the fix must also correct existing slots (derive the count from the claims, or run a migration that recounts every slot).
+- **BE-023 (must)** (D2, product owner): A slot's claimed count can never drift from its actual claims. Either derive it from the `claims` table, or keep the stored count but change it only in the same transaction as the claim insert or delete. Because existing production events already have wrong counts, the fix must also correct existing slots (derive the count from the claims, or run a migration that recounts every slot). Implemented by deriving: example `lib/db/slots-repo.ts` (`SLOT_SELECT` counts `claims` on every slot read). The column `slots.claimed_count` is legacy and unused. Never read or write it.
 
 ## Known deviations (found in the code, not yet fixed)
 
+Resolved: the claimed count not dropping when a claim is removed was fixed by `chat-claimed-count-after-remove` (PR #4).
+
 - `claimSlot` and `addSlot` return rows, and their route handlers map them to camelCase (`app/api/slots/[slotId]/claims/route.ts`, `app/api/events/[id]/slots/route.ts`). BE-007/BE-010 put that mapping in the service: 3 services map, 2 handlers do.
-- `removeClaim` (`lib/services/claims.ts`) deletes the claim but never calls `slotsRepo.decrementClaimed`, which is defined but unused. After a claim is removed, the slot's `claimed` count stays the same and can show "covered" with no claims. Removing a claim also touches two tables without a transaction (BE-008). Decision D2 below; fix via its own card.
 - `INTERNAL` is returned by `handle()` but is not a member of `ErrorCode` in `lib/errors.ts`.
 - `updateEvent` skips `undefined` fields, and `ManageEvent` sends `undefined` for an emptied field, so an organizer can't clear location or notes once they're set.

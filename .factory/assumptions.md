@@ -1,0 +1,16 @@
+# Initialize decisions and assumptions (2026-12-21)
+
+The product owner answered Q4 and delegated the rest to the factory's judgement. Change any of these with `/factory-update`.
+
+| # | Question | Decision | Recorded in |
+| --- | --- | --- | --- |
+| 1 | Intake | Manual: chat and `/factory-card`. The GitHub repo is shared with other runs, so ticket intake would need a run-specific label. | `config.yaml` `intake` |
+| 2 | Merging | Advise: the factory checks and the approver decides; the human merges PRs into `duet2-v2`. | `merge-policy.yaml` `mode` |
+| 3 | Tier 0 approvals | The human approves tier-0 specs (`auto_approve_tier0: false`). | `config.yaml` `pipeline` |
+| 4 | Claimed count | **Product owner:** stored-and-transactional or derived are both fine, as long as the count can never drift; existing wrong counts must be repaired. | `backend-patterns.md` BE-018 |
+| 5 | Organizer key in URL | Accepted exception to SEC-002 (capability link); no other secrets in URLs. | `security.md` SEC-002 |
+| 6 | Where tests go | Service tests, plus route-level tests when status codes or error shapes change. | `testing.md` TS-011 |
+| 7 | Clearing optional fields | `null` clears, omitted leaves alone, blank means `null`. Date editing out of scope until asked. | `backend-patterns.md` BE-019 |
+| 8 | Removing a slot with claims | Allowed after a UI confirm step showing the claim count. | `backend-patterns.md` BE-020 |
+| 9 | Raw values in `globals.css` | UI-003 applies to components; `globals.css` may hold one-off raw values. | `ui-style.md` UI-003 |
+| – | Key flows | KF-001 to KF-007 adopted as drafted. | `key-flows.md` |

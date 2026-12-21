@@ -66,6 +66,7 @@ export function ClaimEditor({
             <ClaimEditForm
               claim={claim}
               claimKey={claimKey}
+              onSubmitting={() => setSaved(false)}
               onSaved={(next) => {
                 setClaim(next);
                 setSaved(true);

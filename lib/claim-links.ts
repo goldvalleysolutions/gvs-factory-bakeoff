@@ -5,9 +5,3 @@
 export function privateClaimPath(claimId: string, claimKey: string): string {
   return `/c/${encodeURIComponent(claimId)}?key=${encodeURIComponent(claimKey)}`;
 }
-
-/** The absolute private link for the current site (browser only). */
-export function privateClaimLink(claimId: string, claimKey: string): string {
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
-  return `${origin}${privateClaimPath(claimId, claimKey)}`;
-}

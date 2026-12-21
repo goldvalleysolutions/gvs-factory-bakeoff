@@ -35,6 +35,8 @@ export function EventBoard({ initial }: { initial: EventView }) {
     if (!key) return;
     await api.removeClaim(claimId, key);
     claimKeys.forget(claimId);
+    setCreated((c) => (c?.claimId === claimId ? null : c));
+    setEditing((e) => (e === claimId ? null : e));
     await refresh();
   }
 

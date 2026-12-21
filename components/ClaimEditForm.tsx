@@ -10,11 +10,13 @@ export function ClaimEditForm({
   claim,
   claimKey,
   onSaved,
+  onSubmitting,
   onCancel,
 }: {
   claim: Claim;
   claimKey: string;
   onSaved: (claim: Claim) => void;
+  onSubmitting?: () => void;
   onCancel?: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +27,7 @@ export function ClaimEditForm({
     const form = new FormData(e.currentTarget);
     setBusy(true);
     setError(null);
+    onSubmitting?.();
     try {
       const { claim: saved } = await api.updateClaim(claim.id, claimKey, {
         guestName: String(form.get("guestName")),

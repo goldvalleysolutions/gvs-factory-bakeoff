@@ -134,3 +134,33 @@ test("T19: the confirmation email carries a working private link", async ({ page
   await expect(phone.getByLabel("What you'll bring")).toHaveValue("Pie");
   await other.close();
 });
+
+test("RV-1/RV-3: the private page hydrates cleanly, and removing a claim hides its link notice", async ({ page, context, browser }) => {
+  const { guestUrl } = await createEventWithSlot(page, `Edit review ${uid()}`);
+  const guest = await context.newPage();
+  await guest.goto(guestUrl);
+  await signUp(guest, "Ana", "Pie");
+  const link = await guest.getByLabel("Your private link").inputValue();
+  expect(link).toMatch(/^https?:\/\/[^/]+\/c\//);
+
+  // RV-3: after removing the claim on the board, no notice or link for it remains.
+  await guest.getByRole("button", { name: "Remove my claim" }).click();
+  await expect(guest.getByText("Ana: Pie")).toHaveCount(0);
+  await expect(guest.getByText("You're signed up!")).toHaveCount(0);
+  await expect(guest.getByLabel("Your private link")).toHaveCount(0);
+
+  // RV-1: a fresh claim's private page shows the absolute link with no hydration errors.
+  await signUp(guest, "Ben", "Roast");
+  const benLink = await guest.getByLabel("Your private link").inputValue();
+  const other = await browser.newContext();
+  const phone = await other.newPage();
+  const errors: string[] = [];
+  phone.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  phone.on("pageerror", (e) => errors.push(e.message));
+  await phone.goto(benLink);
+  await expect(phone.getByLabel("Your private link")).toHaveValue(benLink);
+  expect(errors.filter((e) => /hydrat/i.test(e))).toEqual([]);
+  await other.close();
+});

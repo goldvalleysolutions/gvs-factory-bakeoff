@@ -169,3 +169,18 @@ test("organizer and guest removing the same claim at once frees exactly one spot
   expect(view.slots[0].claimed).toBe(1);
   expect(view.slots[0].claims).toHaveLength(1);
 });
+
+test("another browser sees no remove button on someone else's claim (R6)", async ({ page, browser, request }) => {
+  const ev = await createEvent(request, "Own claim supper");
+  await addSlot(request, ev, "Mains", 2);
+  await page.goto(`/e/${ev.id}`);
+  await claimOnGuestPage(page, "Mains", "Ana", "Lasagna");
+  await expect(page.getByRole("button", { name: "Remove my claim" })).toHaveCount(1);
+
+  const other = await browser.newContext();
+  const stranger = await other.newPage();
+  await stranger.goto(`${test.info().project.use.baseURL}/e/${ev.id}`);
+  await expect(stranger.getByTestId("slot")).toContainText("Ana: Lasagna");
+  await expect(stranger.getByRole("button", { name: /Remove/ })).toHaveCount(0);
+  await other.close();
+});

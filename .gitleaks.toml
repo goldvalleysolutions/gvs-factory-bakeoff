@@ -1,0 +1,14 @@
+# gitleaks config for `gitleaks dir .` in scripts/verify-local.sh.
+# Keeps every default rule; skips only generated or local-only output (SEC-006).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated build output, dependencies and local databases"
+paths = [
+  '''(^|/)\.next/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)data/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)test-results/''',
+]

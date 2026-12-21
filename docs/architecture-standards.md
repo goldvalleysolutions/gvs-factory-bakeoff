@@ -47,7 +47,7 @@ Reference slice, end to end: claiming a slot.
 | --- | --- | --- |
 | ID-001 | Potluck has no accounts or logins. Who you are is proven by a secret link: the organizer key (from the organizer link) and the claim key (returned when you claim, kept in the browser). New features fit this model. | must |
 | ID-002 | Every new write endpoint names who may call it (anyone, organizer, claim owner, tests) and enforces it with BE-006 or BE-011. | must |
-| ID-003 | Keys never appear in logs, emails to other people, public responses or URLs other than the organizer's own link and the claim owner's own private link (`/c/:claimId?key=`, built by `privateClaimPath()`). The claim owner's private link may appear only on screen right after they sign up and in their own confirmation email. | must |
+| ID-003 | Keys never appear in logs, emails to other people, public responses or URLs other than the organizer's own link and the claim owner's own private link (`/c/:claimId?key=`, built by `privateClaimPath()`). That link is only ever shown or sent to that guest: on screen after they sign up, behind "Edit" in the browser that holds their key, and in their own confirmation email. | must |
 
 ## Email
 

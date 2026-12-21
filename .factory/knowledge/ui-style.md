@@ -58,7 +58,7 @@ Shared classes in `globals.css`: `.page`, `.nav`, `.panel`, `.panel-title`, `.he
 - **FE-002 (must)**: Client components start with `"use client"` and live in `components/`. Example: `components/ManageEvent.tsx`.
 - **FE-003 (must)**: Client code calls the API only through `api` in `lib/api-client.ts`, never `fetch` directly. Example: `components/ClaimForm.tsx`. (No direct `fetch` found in `components/` or `app/`.)
 - **FE-004 (should)**: After a change, client components refresh from the API (`setView(await api.getEvent(id))`) rather than patching local state by hand. Example: `components/ManageEvent.tsx` (`run()` → `refresh()`).
-- **FE-005 (must)**: Claim keys are stored with `claimKeys` in `lib/claim-keys.ts` (localStorage `potluck:claims`). Organizer keys come from the `?key=` link. Example: `components/EventBoard.tsx`, `app/e/[id]/manage/page.tsx`. The `?key=` link is an accepted exception to SEC-002 (A1).
+- **FE-005 (must)**: Claim keys are stored with `claimKeys` in `lib/claim-keys.ts` (localStorage `potluck:claims`). Organizer keys come from the `?key=` link. A claim key also arrives through the guest's private link `/c/:claimId?key=`, and `ClaimEditor` saves it with `claimKeys.save`. Example: `components/EventBoard.tsx`, `app/e/[id]/manage/page.tsx`, `components/ClaimEditor.tsx`. Both `?key=` links are accepted exceptions to SEC-002.
 - **FE-006 (should)**: An `ApiError` is shown with its `message`; any other error shows a friendly fallback ending in "Try again.". Example: `components/ClaimForm.tsx`. Deviation: `EventBoard.removeClaim` has no `catch` (1 of 4 API-calling handlers).
 
 ## Frontend code rules from the code

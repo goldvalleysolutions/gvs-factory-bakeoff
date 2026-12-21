@@ -40,10 +40,15 @@ export function claimSlot(slotId: string, input: CreateClaimInput): { claim: Cla
   return { claim: result.row, claimKey: result.row.claim_key };
 }
 
-export function removeClaim(claimId: string, claimKey: string | null): void {
+export interface RemoveClaimKeys {
+  claimKey?: string | null;
+  organizerKey?: string | null;
+}
+
+export function removeClaim(claimId: string, keys: RemoveClaimKeys): void {
   const claim = claimsRepo.findById(claimId);
   if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
-  assertClaimOwner(claim, claimKey);
+  assertClaimOwner(claim, keys.claimKey ?? null);
   getDb().transaction(() => {
     claimsRepo.delete(claimId);
     slotsRepo.decrementClaimed(claim.slot_id);

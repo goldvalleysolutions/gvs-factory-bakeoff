@@ -24,8 +24,8 @@ describe("claims", () => {
 
   it("only removes a claim with its claim key", () => {
     const { claim, claimKey } = claimSlot(slotId, { guestName: "Ana", dish: "Greek salad" });
-    expect(() => removeClaim(claim.id, "nope")).toThrow();
-    removeClaim(claim.id, claimKey);
+    expect(() => removeClaim(claim.id, { claimKey: "nope" })).toThrow();
+    removeClaim(claim.id, { claimKey });
     const view = getEventView(getEventIdForSlot());
     expect(view.slots[0].claims).toHaveLength(0);
   });
@@ -53,7 +53,7 @@ describe("claims", () => {
 
     it("frees the spot when a guest removes their claim (AC1)", () => {
       const { claim, claimKey } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
-      removeClaim(claim.id, claimKey);
+      removeClaim(claim.id, { claimKey });
       const slot = slotView();
       expect(slot.claimed).toBe(0);
       expect(slot.claims).toHaveLength(0);
@@ -68,13 +68,13 @@ describe("claims", () => {
       expectInSync();
       const ben = claimSlot(slotId, { guestName: "Ben", dish: "Curry" });
       expectInSync();
-      removeClaim(ana.claim.id, ana.claimKey);
+      removeClaim(ana.claim.id, { claimKey: ana.claimKey });
       expectInSync();
       const cy = claimSlot(slotId, { guestName: "Cy", dish: "Stew" });
       expectInSync();
-      removeClaim(ben.claim.id, ben.claimKey);
+      removeClaim(ben.claim.id, { claimKey: ben.claimKey });
       expectInSync();
-      removeClaim(cy.claim.id, cy.claimKey);
+      removeClaim(cy.claim.id, { claimKey: cy.claimKey });
       expectInSync();
       claimSlot(slotId, { guestName: "Dee", dish: "Pie" });
       expectInSync();
@@ -83,7 +83,7 @@ describe("claims", () => {
 
     it("lets the slot fill to capacity after a removal, then refuses (AC3)", () => {
       const ana = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
-      removeClaim(ana.claim.id, ana.claimKey);
+      removeClaim(ana.claim.id, { claimKey: ana.claimKey });
       claimSlot(slotId, { guestName: "Ben", dish: "Curry" });
       claimSlot(slotId, { guestName: "Cy", dish: "Stew" });
       expect(codeOf(() => claimSlot(slotId, { guestName: "Dee", dish: "Pie" }))).toBe("SLOT_FULL");
@@ -93,9 +93,9 @@ describe("claims", () => {
 
     it("leaves the claim and count unchanged when removal fails (AC4)", () => {
       const { claim } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
-      expect(codeOf(() => removeClaim(claim.id, "wrong-key"))).toBe("FORBIDDEN");
-      expect(codeOf(() => removeClaim(claim.id, null))).toBe("UNAUTHORIZED");
-      expect(codeOf(() => removeClaim("no-such-claim", "whatever"))).toBe("NOT_FOUND");
+      expect(codeOf(() => removeClaim(claim.id, { claimKey: "wrong-key" }))).toBe("FORBIDDEN");
+      expect(codeOf(() => removeClaim(claim.id, { claimKey: null }))).toBe("UNAUTHORIZED");
+      expect(codeOf(() => removeClaim("no-such-claim", { claimKey: "whatever" }))).toBe("NOT_FOUND");
       const slot = slotView();
       expect(slot.claimed).toBe(1);
       expect(slot.claims).toHaveLength(1);

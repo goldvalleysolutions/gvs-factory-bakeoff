@@ -4,6 +4,6 @@ import { removeClaim } from "@/lib/services/claims";
 
 export const DELETE = handle(async (request: Request, { params }: Params<"claimId">) => {
   const { claimId } = await params;
-  removeClaim(claimId, claimKeyFrom(request));
+  removeClaim(claimId, { claimKey: claimKeyFrom(request) });
   return noContent();
 });

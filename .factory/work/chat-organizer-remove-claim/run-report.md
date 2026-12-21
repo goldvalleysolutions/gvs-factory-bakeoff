@@ -9,6 +9,8 @@
 
 ## Checks at hand-off
 
+Round 2 (`gate-r2.md`): GATE: PASS after the E12 fix (long claim text wraps; new E12 e2e test). Round 1 table below.
+
 From `gate-r1.md` (GATE: PASS, round 1, commit 99d2047; commands read from origin/duet2-v2):
 
 | Check | Result | Detail |

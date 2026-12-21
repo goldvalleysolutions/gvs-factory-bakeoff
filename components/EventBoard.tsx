@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { api, type EventView, type Slot } from "@/lib/api-client";
-import { claimKeys } from "@/lib/claim-keys";
+import { claimKeys, waitlistKeys } from "@/lib/claim-keys";
 import { privateClaimPath } from "@/lib/claim-links";
 import { CATEGORIES } from "@/lib/validation";
 import { formatWhen } from "@/lib/format";
 import { Panel } from "./Panel";
 import { Pill } from "./Pill";
 import { Button } from "./Button";
-import { ClaimForm } from "./ClaimForm";
+import { ClaimForm, type SignUpDone } from "./ClaimForm";
 import { CopyLink } from "./CopyLink";
 
 export function EventBoard({ initial }: { initial: EventView }) {
@@ -19,10 +19,29 @@ export function EventBoard({ initial }: { initial: EventView }) {
   const [mine, setMine] = useState<Map<string, string>>(new Map());
   // The private link for a claim made just now. Kept in memory only, so it's shown once.
   const [justClaimed, setJustClaimed] = useState<{ claimId: string; url: string } | null>(null);
+  // Slot id → this browser's waitlist entry on it (FE-005).
+  const [waitingHere, setWaitingHere] = useState<Map<string, { entryId: string; key: string }>>(new Map());
+  // A "this slot is already covered" message for the slot whose sign-up lost the race.
+  const [fullNotice, setFullNotice] = useState<{ slotId: string; message: string } | null>(null);
 
   const refresh = async () => setView(await api.getEvent(initial.event.id));
 
   useEffect(() => {
+    // Reconcile this browser's waitlist entries with the public view first (plan T3):
+    // an entry that is now a claim was promoted, so its key becomes a claim key (brief Q4);
+    // an entry whose slot is gone, or whose slot has nobody waiting, is no longer waiting.
+    const here = new Map<string, { entryId: string; key: string }>();
+    for (const [entryId, entry] of Object.entries(waitlistKeys.all())) {
+      const slot = view.slots.find((s) => s.id === entry.slotId);
+      if (slot?.claims.some((c) => c.id === entryId)) {
+        claimKeys.save(entryId, entry.key);
+        waitlistKeys.forget(entryId);
+      } else if (!slot || slot.waiting === 0) {
+        waitlistKeys.forget(entryId);
+      } else {
+        here.set(slot.id, { entryId, key: entry.key });
+      }
+    }
     const owned = new Map<string, string>();
     for (const claim of view.slots.flatMap((s) => s.claims)) {
       const key = claimKeys.get(claim.id);
@@ -31,6 +50,7 @@ export function EventBoard({ initial }: { initial: EventView }) {
     // Claim keys live in localStorage, which only exists in the browser.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMine(owned);
+    setWaitingHere(here);
   }, [view]);
 
   async function removeClaim(claimId: string) {
@@ -40,6 +60,12 @@ export function EventBoard({ initial }: { initial: EventView }) {
     // The private link for a removed claim no longer works, so stop showing it.
     setJustClaimed((shown) => (shown?.claimId === claimId ? null : shown));
     claimKeys.forget(claimId);
+    await refresh();
+  }
+
+  async function leaveWaitlist(entryId: string, key: string) {
+    await api.leaveWaitlist(entryId, key);
+    waitlistKeys.forget(entryId);
     await refresh();
   }
 
@@ -89,13 +115,29 @@ export function EventBoard({ initial }: { initial: EventView }) {
                 slot={slot}
                 mine={mine}
                 open={openSlot === slot.id}
-                onOpen={() => setOpenSlot(slot.id)}
+                waitingHere={waitingHere.get(slot.id)}
+                fullNotice={fullNotice?.slotId === slot.id ? fullNotice.message : null}
+                onOpen={() => {
+                  setFullNotice(null);
+                  setOpenSlot(slot.id);
+                }}
                 onClose={() => setOpenSlot(null)}
-                onClaimed={async (claimId, claimKey) => {
+                onClaimed={async (result: SignUpDone) => {
                   setOpenSlot(null);
-                  setJustClaimed({ claimId, url: `${window.location.origin}${privateClaimPath(claimId, claimKey)}` });
+                  if (result.kind === "claim") {
+                    setJustClaimed({
+                      claimId: result.claimId,
+                      url: `${window.location.origin}${privateClaimPath(result.claimId, result.claimKey)}`,
+                    });
+                  }
                   await refresh();
                 }}
+                onFull={async (message: string) => {
+                  setOpenSlot(null);
+                  setFullNotice({ slotId: slot.id, message });
+                  await refresh();
+                }}
+                onLeave={leaveWaitlist}
                 onRemove={removeClaim}
               />
             ))}
@@ -110,17 +152,25 @@ function SlotRow({
   slot,
   mine,
   open,
+  waitingHere,
+  fullNotice,
   onOpen,
   onClose,
   onClaimed,
+  onFull,
+  onLeave,
   onRemove,
 }: {
   slot: Slot;
   mine: Map<string, string>;
   open: boolean;
+  waitingHere: { entryId: string; key: string } | undefined;
+  fullNotice: string | null;
   onOpen: () => void;
   onClose: () => void;
-  onClaimed: (claimId: string, claimKey: string) => void;
+  onClaimed: (result: SignUpDone) => void;
+  onFull: (message: string) => void;
+  onLeave: (entryId: string, key: string) => void;
   onRemove: (claimId: string) => void;
 }) {
   const full = slot.claimed >= slot.capacity;
@@ -151,20 +201,33 @@ function SlotRow({
             </ul>
           )}
         </div>
-        <div>
+        <div className="pill-row">
           <Pill done={full}>
             {slot.claimed} of {slot.capacity} claimed
           </Pill>
+          {slot.waiting > 0 && <Pill>{slot.waiting} waiting</Pill>}
         </div>
         <div>
-          {!full && !open && (
-            <Button type="button" variant="ghost" onClick={onOpen}>
-              I&apos;ll bring this
-            </Button>
+          {waitingHere ? (
+            <div className="stack">
+              <span className="muted">You&apos;re on the waitlist.</span>
+              <div>
+                <Button variant="danger" type="button" onClick={() => onLeave(waitingHere.entryId, waitingHere.key)}>
+                  Leave the waitlist
+                </Button>
+              </div>
+            </div>
+          ) : (
+            !open && (
+              <Button type="button" variant="ghost" onClick={onOpen}>
+                {full ? "Join the waitlist" : "I'll bring this"}
+              </Button>
+            )
           )}
         </div>
       </div>
-      {open && <ClaimForm slotId={slot.id} onDone={onClaimed} onCancel={onClose} />}
+      {fullNotice && <p className="error-text">{fullNotice} You can join the waitlist instead.</p>}
+      {open && <ClaimForm slotId={slot.id} waitlist={full} onDone={onClaimed} onFull={onFull} onCancel={onClose} />}
     </div>
   );
 }

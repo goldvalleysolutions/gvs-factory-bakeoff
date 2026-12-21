@@ -9,13 +9,29 @@ import { Field, SelectField } from "./Field";
 import { CopyLink } from "./CopyLink";
 import { Pill } from "./Pill";
 
-export function ManageEvent({ initial, organizerKey }: { initial: EventView; organizerKey: string }) {
+export type WaitlistNames = { slots: { slotId: string; names: string[] }[] };
+
+export function ManageEvent({
+  initial,
+  organizerKey,
+  initialWaitlist,
+}: {
+  initial: EventView;
+  organizerKey: string;
+  initialWaitlist: WaitlistNames;
+}) {
   const [view, setView] = useState(initial);
+  const [waitlist, setWaitlist] = useState(initialWaitlist);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const id = initial.event.id;
 
-  const refresh = async () => setView(await api.getEvent(id));
+  const refresh = async () => {
+    setView(await api.getEvent(id));
+    // Names only, for the organizer (brief Q3). A wrong key just shows none.
+    setWaitlist(await api.getWaitlist(id, organizerKey).catch(() => ({ slots: [] })));
+  };
+  const waitingNames = (slotId: string) => waitlist.slots.find((s) => s.slotId === slotId)?.names ?? [];
 
   async function run(action: () => Promise<unknown>) {
     setError(null);
@@ -93,10 +109,18 @@ export function ManageEvent({ initial, organizerKey }: { initial: EventView; org
             <div>
               <div className="slot-label">{slot.label}</div>
               <div className="faint">{slot.category}</div>
+              {waitingNames(slot.id).length > 0 && (
+                <p className="faint flush" data-testid="manage-waitlist">
+                  Waiting: {waitingNames(slot.id).join(", ")}
+                </p>
+              )}
             </div>
-            <Pill done={slot.claimed >= slot.capacity}>
-              {slot.claimed} of {slot.capacity} claimed
-            </Pill>
+            <div className="pill-row">
+              <Pill done={slot.claimed >= slot.capacity}>
+                {slot.claimed} of {slot.capacity} claimed
+              </Pill>
+              {slot.waiting > 0 && <Pill>{slot.waiting} waiting</Pill>}
+            </div>
             <div>
               <Button variant="danger" type="button" onClick={() => run(() => api.removeSlot(id, slot.id, organizerKey))}>
                 Remove

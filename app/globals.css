@@ -125,6 +125,7 @@ select.control option { color: #111; }
 .claim-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; font-size: 14px; color: var(--text-muted); }
 .claim-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: 2px 0; }
 .claim-actions { display: inline-flex; gap: var(--space-2); flex-wrap: wrap; }
+.pill-row { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
 
 .link-box { display: flex; gap: var(--space-2); align-items: center; }
 .link-box .control { flex: 1; min-width: 0; font-size: 13px; }

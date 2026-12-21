@@ -1,0 +1,38 @@
+{
+  "id": "chat-fix-claimed-count",
+  "title": "Claimed count is wrong after someone removes their claim",
+  "source": "chat",
+  "tier": 1,
+  "surfaces": [
+    "ui",
+    "data"
+  ],
+  "stage": "approval",
+  "status": "waiting-approval",
+  "approved": false,
+  "round": 0,
+  "gate": null,
+  "budget": {
+    "estimateUsd": 4,
+    "spentUsd": 0.5,
+    "minutes": 8,
+    "warned": false
+  },
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-21T21:10:16.543Z",
+      "stage": "intake"
+    },
+    {
+      "at": "2026-12-21T21:10:25.470Z",
+      "stage": "readiness"
+    },
+    {
+      "at": "2026-12-21T21:10:31.533Z",
+      "stage": "spec"
+    }
+  ],
+  "createdAt": "2026-12-21T21:10:16.544Z",
+  "updatedAt": "2026-12-21T21:11:11.450Z"
+}

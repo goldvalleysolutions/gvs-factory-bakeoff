@@ -25,8 +25,8 @@ describe("claims", () => {
 
   it("only removes a claim with its claim key", () => {
     const { claim, claimKey } = claimSlot(slotId, { guestName: "Ana", dish: "Greek salad" });
-    expect(() => removeClaim(claim.id, "nope")).toThrow();
-    removeClaim(claim.id, claimKey);
+    expect(() => removeClaim(claim.id, { claimKey: "nope" })).toThrow();
+    removeClaim(claim.id, { claimKey });
     const view = getEventView(getEventIdForSlot());
     expect(view.slots[0].claims).toHaveLength(0);
   });
@@ -53,7 +53,7 @@ describe("claimed count", () => {
   it("goes down by one when a claim is removed", () => {
     const { claim, claimKey } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
     expectCountMatchesList(1);
-    removeClaim(claim.id, claimKey);
+    removeClaim(claim.id, { claimKey });
     expectCountMatchesList(0);
   });
 
@@ -61,7 +61,7 @@ describe("claimed count", () => {
     for (let i = 0; i < 2; i++) {
       const { claim, claimKey } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
       expectCountMatchesList(1);
-      removeClaim(claim.id, claimKey);
+      removeClaim(claim.id, { claimKey });
       expectCountMatchesList(0);
     }
     claimSlot(slotId, { guestName: "Ben", dish: "Curry" });
@@ -74,9 +74,9 @@ describe("claimed count", () => {
 
   it("is unchanged when a removal is refused", () => {
     const { claim } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
-    expect(() => removeClaim(claim.id, "wrong-key")).toThrow();
-    expect(() => removeClaim(claim.id, null)).toThrow();
-    expect(() => removeClaim("no-such-claim", "whatever")).toThrowError(/not found/i);
+    expect(() => removeClaim(claim.id, { claimKey: "wrong-key" })).toThrow();
+    expect(() => removeClaim(claim.id, { claimKey: null })).toThrow();
+    expect(() => removeClaim("no-such-claim", { claimKey: "whatever" })).toThrowError(/not found/i);
     expectCountMatchesList(1);
   });
 });

@@ -26,6 +26,7 @@ Current suite: `tests/unit/events.test.ts` and `tests/unit/claims.test.ts` (6 Vi
 - **TS-012 (should)**: End-to-end tests run against a production build (`npm run build && npm run start`) with `TEST_HOOKS=1` and `DATABASE_PATH=./data/e2e.db`. They run serially, Chromium only. Set `BASE_URL` to test an already-running app. Example: `playwright.config.ts`.
 - **TS-014 (must)** (assumption A5): E2E tests create their own uniquely named data (e.g. a timestamp in the event title) and never depend on data from other tests, so the reset endpoint is not needed and tests stay safe against a shared database.
 - **TS-013 (may)**: Flows with more than one person (organizer and guest) open a second page from the same `context` (`context.newPage()`). Example: `e2e/smoke.spec.ts`.
+- **TS-015 (should)** (assumption A9, from `chat-edit-my-claim`): Tests of key-bearing pages (SEC-015) check that the response contains no data about the record or its parent, such as titles, labels, guest names, dishes or emails. They don't check that the key the caller put in the URL is absent. Next.js echoes the requested URL, query string included, into the page payload, even on a 404. That is the visitor's own input, not a leak. A key that the caller did **not** send, such as another claim's key or the organizer key, must still be asserted absent. Example: `e2e/edit-claim-api.spec.ts` (T13).
 
 ## Not found
 

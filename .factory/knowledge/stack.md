@@ -53,4 +53,5 @@ The product owner answered Q2 and Q9 directly and asked the factory to use its o
 | A6 | Raw values in `globals.css` | Allowed in that file only. UI-003 still applies to components. | UI-003 |
 | A7 | Link styled as a button | `.btn` classes allowed on navigation links. Actions use `Button`. | FE-014 |
 | A8 | Install command | `npm ci` | `config.yaml` |
+| A9 | Key echoed into Next.js pages | Product owner asked for the factory's judgement (2026-12-21). Made it a "should" testing rule, because a test asserting the opposite fails for reasons that have nothing to do with security. | TS-015 |
 | D9 | Key flows | Decided by the product owner: KF-1 to KF-6 confirmed as written. | `key-flows.md` |

@@ -29,7 +29,7 @@ Tests: `tests/unit/claims.test.ts` (capacity), `e2e/smoke.spec.ts`.
 
 "Remove my claim" sends `DELETE /api/claims/:claimId` with `x-claim-key`.
 Code: `components/EventBoard.tsx`, `lib/services/claims.ts` (`removeClaim`).
-Why key: only the owner may remove a claim, and the slot's count must stay correct. **Known defect:** `claimed_count` is not decremented (BE-023 requires the fix, including correcting existing slots).
+Why key: only the owner may remove a claim, and the slot's count must stay correct. The count is derived from the claims on every read (BE-023, fixed in `chat-claimed-count-after-remove`). Covered by `e2e/claimed-count.spec.ts` and `tests/unit/claimed-count*.test.ts`.
 Tests: `tests/unit/claims.test.ts` checks the key and that the claim is gone, but not the count.
 
 ## KF-5 Public view leaks no secrets

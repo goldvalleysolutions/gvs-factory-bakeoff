@@ -16,7 +16,7 @@ Sources: `README.md`, UI copy in `components/`, `lib/validation.ts`, `db/migrati
 | Category | The group a slot belongs to: `main`, `side`, `dessert`, `drink` or `other` (`CATEGORIES`). |
 | Capacity | How many guests a slot needs (1–50). |
 | Claim | A guest signing up for a slot with their name, their dish and an optional email ("I'll bring this", "Sign me up"). Table `claims`. |
-| Claimed / "N of M claimed" | How many claims a slot has against its capacity. Stored as `slots.claimed_count`. |
+| Claimed / "N of M claimed" | How many claims a slot has against its capacity. Counted from the `claims` table on every read (BE-023). The legacy column `slots.claimed_count` is unused. |
 | Covered / full | A slot whose claims have reached its capacity. Claiming it again gives 409 `SLOT_FULL` ("This slot is already covered"). |
 | Claim key | A secret returned once when a guest claims a slot. Stored in the guest's browser and needed for "Remove my claim". Sent as the `x-claim-key` header. |
 | Outbox | Table where every outgoing email is recorded. No email is actually delivered yet. |

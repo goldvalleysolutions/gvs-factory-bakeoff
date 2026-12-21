@@ -21,7 +21,7 @@ components/*.tsx      UI, talking to the API through lib/api-client.ts
 | BE-003 | Services throw `AppError` with an `ErrorCode`; `handle()` turns it into `{ error: { code, message } }` with the matching status. New codes are added to `lib/errors.ts`. | must |
 | BE-004 | SQL lives only in `lib/db/*-repo.ts`, with bound parameters. No string-built values. | must |
 | BE-005 | Schema changes are a new numbered file in `db/migrations/`. Never edit an applied migration. | must |
-| BE-006 | Organizer actions check `assertOrganizer(event, key)`; claim actions check `assertClaimOwner(claim, key)`. Keys arrive in the `x-organizer-key` and `x-claim-key` headers and are compared with `keysMatch`. | must |
+| BE-006 | Organizer actions check `assertOrganizer(event, key)`; claim actions check `assertClaimOwner(claim, key)`; claim removal checks `assertCanRemoveClaim(claim, event, keys)` (claim key, or the organizer key of the claim's event). Keys arrive in the `x-organizer-key` and `x-claim-key` headers and are compared with `keysMatch`. | must |
 | BE-007 | Public responses never include `organizer_key`, `claim_key` or guest emails. Map rows to public shapes in the service. | must |
 | BE-008 | Writes that touch more than one row run in `getDb().transaction()`. | must |
 | BE-009 | Email goes through `sendEmail()` in `lib/mailer.ts`. Links in emails use `publicBaseUrl()`. | must |

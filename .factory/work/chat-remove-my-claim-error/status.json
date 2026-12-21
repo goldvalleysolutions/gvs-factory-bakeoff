@@ -6,8 +6,8 @@
   "surfaces": [
     "ui"
   ],
-  "stage": "ship",
-  "status": "waiting",
+  "stage": "done",
+  "status": "done",
   "approved": true,
   "round": 3,
   "gate": {
@@ -34,7 +34,8 @@
         "Not yet: leave the PR open"
       ],
       "askedAt": "2026-12-21T22:27:30.013Z",
-      "answer": null
+      "answer": "Merge. Human squash-merged PR #18.",
+      "answeredAt": "2026-12-21T22:27:57.692Z"
     }
   ],
   "history": [
@@ -90,10 +91,14 @@
     {
       "at": "2026-12-21T22:26:45.029Z",
       "stage": "ship"
+    },
+    {
+      "at": "2026-12-21T22:27:57.762Z",
+      "stage": "done"
     }
   ],
   "createdAt": "2026-12-21T22:13:25.859Z",
-  "updatedAt": "2026-12-21T22:27:30.014Z",
+  "updatedAt": "2026-12-21T22:27:57.762Z",
   "approvedAt": "2026-12-21T22:14:25.002Z",
   "pr": "https://github.com/goldvalleysolutions/gvs-factory-bakeoff/pull/18",
   "decision": {

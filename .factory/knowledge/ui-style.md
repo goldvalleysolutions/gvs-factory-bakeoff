@@ -41,6 +41,7 @@ No type-scale (font-size) tokens exist; sizes are raw px in `globals.css` (see q
 - **UI-009 (should)**: Copy is sentence case, friendly and short. Buttons say what happens ("Sign me up", "Add"). Errors say what to do next ("Try again."). Busy buttons show a gerund with an ellipsis ("Saving…", "Creating…"). Example: `components/ClaimForm.tsx`. Source: style guide; busy-label pattern from code (2 of 2 forms with a busy state).
 - **UI-010 (must)**: Every interactive control shows the gold focus ring (`:focus-visible`). Example: `.btn:focus-visible, .control:focus-visible` in `app/globals.css`. Source: style guide.
 - **UI-011 (should)**: Layout uses the existing utility classes (`.row`, `.stack`, `.slot-row`, `.muted`, `.faint`, `.error-text`, `.notice`) before adding new ones. Example: `components/ManageEvent.tsx`. Source: code.
+- **UI-012 (should)**: Text in `.slot-row` that holds user input (slot labels, "Name: Dish" claims) can wrap anywhere: wrap it in `.claim-text` / `.slot-label` (`overflow-wrap: anywhere` with `min-width: 0` on the first column), and keep buttons beside it at `flex-shrink: 0`. `.slot-row` is shared by the guest and organizer pages, so a change to it is checked on both at 360px and 1280px. Example: `components/ManageEvent.tsx`, `components/EventBoard.tsx`. Source: chat-organizer-remove-claim (test E12, R6).
 
 ## Frontend code rules
 
@@ -53,3 +54,4 @@ No type-scale (font-size) tokens exist; sizes are raw px in `globals.css` (see q
 - **FE-007 (should)**: Forms read values with `new FormData(e.currentTarget)` (uncontrolled inputs, `defaultValue` for edits), turn empty optional strings into `undefined`, and track `busy` / `error` with `useState`. Example: `components/ClaimForm.tsx`. Source: code (4 of 4 forms).
 - **FE-008 (should)**: Client-side input limits (`required`, `maxLength`, `min`, `max`) mirror the Zod schema in `lib/validation.ts`. Example: `components/CreateEventForm.tsx`. Source: code.
 - **FE-009 (should)**: Components are named exports in PascalCase files, props typed inline. Example: `components/Pill.tsx`. Source: code (9 of 9 components).
+- **FE-010 (should)**: A button that starts an async write is disabled while the request is in flight, shows a busy label (gerund with an ellipsis, UI-009, e.g. "Removing…"), and repeat clicks are ignored, so a double click can't send the write twice or turn a success into an error. Example: `removeClaim` in `components/EventBoard.tsx`. Source: chat-remove-my-claim-error (review R-1).

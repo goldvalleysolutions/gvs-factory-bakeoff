@@ -9,18 +9,17 @@ import { getEventOrThrow } from "./events";
 export function addSlot(eventId: string, organizerKey: string | null, input: CreateSlotInput): SlotRow {
   const event = getEventOrThrow(eventId);
   assertOrganizer(event, organizerKey);
-  const row: SlotRow = {
+  const row: Omit<SlotRow, "claimed_count"> = {
     id: newId(),
     event_id: eventId,
     category: input.category,
     label: input.label,
     capacity: input.capacity,
-    claimed_count: 0,
     position: slotsRepo.nextPosition(eventId),
     created_at: new Date().toISOString(),
   };
   slotsRepo.insert(row);
-  return row;
+  return { ...row, claimed_count: 0 };
 }
 
 export function removeSlot(eventId: string, slotId: string, organizerKey: string | null): void {

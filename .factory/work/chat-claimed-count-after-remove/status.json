@@ -1,0 +1,55 @@
+{
+  "id": "chat-claimed-count-after-remove",
+  "title": "Claimed count is wrong after someone removes their claim",
+  "source": "chat",
+  "tier": 1,
+  "stage": "done",
+  "status": "done",
+  "approved": true,
+  "budget": {
+    "estimateUsd": 4,
+    "spentUsd": 2.7,
+    "minutes": 32,
+    "warned": false
+  },
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-21T13:13:00.249Z",
+      "stage": "intake"
+    },
+    {
+      "at": "2026-12-21T13:13:05.084Z",
+      "stage": "readiness"
+    },
+    {
+      "at": "2026-12-21T13:13:23.106Z",
+      "stage": "spec"
+    },
+    {
+      "at": "2026-12-21T13:21:15.389Z",
+      "stage": "build",
+      "note": "approved"
+    },
+    {
+      "at": "2026-12-21T13:23:58.510Z",
+      "stage": "test"
+    },
+    {
+      "at": "2026-12-21T13:26:50.850Z",
+      "stage": "review"
+    },
+    {
+      "at": "2026-12-21T13:27:52.071Z",
+      "stage": "ship"
+    },
+    {
+      "at": "2026-12-21T13:28:10.962Z",
+      "stage": "done"
+    }
+  ],
+  "createdAt": "2026-12-21T13:13:00.249Z",
+  "updatedAt": "2026-12-21T13:28:10.962Z",
+  "approvedAt": "2026-12-21T13:21:15.389Z",
+  "pr": "https://github.com/goldvalleysolutions/gvs-factory-bakeoff/pull/4"
+}

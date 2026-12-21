@@ -5,6 +5,7 @@ import { addSlot } from "@/lib/services/slots";
 import { claimSlot, removeClaim } from "@/lib/services/claims";
 import { outboxRepo } from "@/lib/db/outbox-repo";
 import { slotsRepo } from "@/lib/db/slots-repo";
+import { AppError } from "@/lib/errors";
 
 let slotId: string;
 
@@ -34,6 +35,71 @@ describe("claims", () => {
     const [message] = outboxRepo.list();
     expect(message.to).toBe("ana@example.com");
     expect(message.subject).toContain("Greek salad");
+  });
+
+  describe("claimed count after removal", () => {
+    function slotView() {
+      return getEventView(getEventIdForSlot()).slots[0];
+    }
+
+    function codeOf(fn: () => unknown): string | undefined {
+      try {
+        fn();
+      } catch (err) {
+        return err instanceof AppError ? err.code : "NOT_APP_ERROR";
+      }
+      return undefined;
+    }
+
+    it("frees the spot when a guest removes their claim (AC1)", () => {
+      const { claim, claimKey } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
+      removeClaim(claim.id, claimKey);
+      const slot = slotView();
+      expect(slot.claimed).toBe(0);
+      expect(slot.claims).toHaveLength(0);
+    });
+
+    it("keeps the count equal to the listed claims through any churn (AC2)", () => {
+      const expectInSync = () => {
+        const slot = slotView();
+        expect(slot.claimed).toBe(slot.claims.length);
+      };
+      const ana = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
+      expectInSync();
+      const ben = claimSlot(slotId, { guestName: "Ben", dish: "Curry" });
+      expectInSync();
+      removeClaim(ana.claim.id, ana.claimKey);
+      expectInSync();
+      const cy = claimSlot(slotId, { guestName: "Cy", dish: "Stew" });
+      expectInSync();
+      removeClaim(ben.claim.id, ben.claimKey);
+      expectInSync();
+      removeClaim(cy.claim.id, cy.claimKey);
+      expectInSync();
+      claimSlot(slotId, { guestName: "Dee", dish: "Pie" });
+      expectInSync();
+      expect(slotView().claimed).toBe(1);
+    });
+
+    it("lets the slot fill to capacity after a removal, then refuses (AC3)", () => {
+      const ana = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
+      removeClaim(ana.claim.id, ana.claimKey);
+      claimSlot(slotId, { guestName: "Ben", dish: "Curry" });
+      claimSlot(slotId, { guestName: "Cy", dish: "Stew" });
+      expect(codeOf(() => claimSlot(slotId, { guestName: "Dee", dish: "Pie" }))).toBe("SLOT_FULL");
+      expect(() => claimSlot(slotId, { guestName: "Dee", dish: "Pie" })).toThrowError(/already covered/);
+      expect(slotView().claims.map((c) => c.guestName)).toEqual(["Ben", "Cy"]);
+    });
+
+    it("leaves the claim and count unchanged when removal fails (AC4)", () => {
+      const { claim } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
+      expect(codeOf(() => removeClaim(claim.id, "wrong-key"))).toBe("FORBIDDEN");
+      expect(codeOf(() => removeClaim(claim.id, null))).toBe("UNAUTHORIZED");
+      expect(codeOf(() => removeClaim("no-such-claim", "whatever"))).toBe("NOT_FOUND");
+      const slot = slotView();
+      expect(slot.claimed).toBe(1);
+      expect(slot.claims).toHaveLength(1);
+    });
   });
 });
 

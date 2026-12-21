@@ -6,23 +6,23 @@
   "surfaces": [
     "ui"
   ],
-  "stage": "build",
+  "stage": "test",
   "status": "running",
   "approved": true,
   "round": 2,
   "gate": {
     "result": "PASS",
-    "commit": "651206911ad2357f97e8bc76010ee5b5078458eb",
-    "round": 1,
+    "commit": "7ed1b8e599d02dd07b444d26194077771b1b6cec",
+    "round": 2,
     "synced": false,
-    "at": "2026-12-21T22:16:48.445Z",
+    "at": "2026-12-21T22:19:58.317Z",
     "failedAt": null,
-    "file": "gate-r1.md"
+    "file": "gate-r2.md"
   },
   "budget": {
     "estimateUsd": 4,
-    "spentUsd": 1,
-    "minutes": 9,
+    "spentUsd": 1.25,
+    "minutes": 13,
     "warned": false
   },
   "questions": [],
@@ -55,9 +55,13 @@
     {
       "at": "2026-12-21T22:18:32.723Z",
       "stage": "build"
+    },
+    {
+      "at": "2026-12-21T22:20:01.272Z",
+      "stage": "test"
     }
   ],
   "createdAt": "2026-12-21T22:13:25.859Z",
-  "updatedAt": "2026-12-21T22:18:32.723Z",
+  "updatedAt": "2026-12-21T22:20:01.272Z",
   "approvedAt": "2026-12-21T22:14:25.002Z"
 }

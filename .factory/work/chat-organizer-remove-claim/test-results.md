@@ -2,15 +2,14 @@
 
 ## Summary
 
-31/32 passed. **E12 fails**: with the longest allowed name and dish without spaces, text and claim "Remove" buttons leave the panel in the organizer view.
+30/32 passed (round 2). **E12 fails** (guest view: long claims still leave the panel and cross the pill; pre-existing) and **R6 fails** (new in this round: at 360px the CSS fix makes the guest page's pill overlap "I'll bring this").
 
-Runs (after the last change to tests; no application code touched). Tests added for R3, R6 and R8 are in commit 6c57408.
+Runs on HEAD 351f3af (application code same as gate commit 2ebf9d4):
 
-- `npm run check`: exit 0, `Test Files 4 passed (4)`, `Tests 30 passed (30)`
-- `npx vitest run --reporter=verbose`: 30 passed (names quoted below)
-- `npm run test:e2e`: `9 passed (10.7s)`, no failed or skipped
-- E10, E11, E12: temporary Playwright spec (`e2e/zz-manual-tmp.spec.ts`), deleted after the run
-- Gate `gate-r1.md`: PASS on f1ba230; the only later changes before these tests were under `.factory/`
+- `gate-r2.md`: PASS
+- `npx vitest run --reporter=verbose`: `Test Files 4 passed (4)`, `Tests 30 passed (30)`
+- `npx playwright test` on `organizer-remove-claim`, `remove-claim`, `smoke` (plus the temporary measuring spec): all 11 tests of those three files ✓
+- Layout measurements, E10, E11: temporary Playwright specs, deleted after the run. "Base CSS" means `app/globals.css` from 6c57408 (identical to c24372c), swapped in, rebuilt, then restored
 
 Files: `route` = `tests/unit/claims-route.test.ts`, `unit` = `tests/unit/claims.test.ts`, `events` = `tests/unit/events.test.ts`, `org` = `e2e/organizer-remove-claim.spec.ts`.
 
@@ -23,7 +22,7 @@ Files: `route` = `tests/unit/claims-route.test.ts`, `unit` = `tests/unit/claims.
 | T5 | pass | route "returns 404 for an unknown claim, with or without a key (AC5, T5)" ✓ (message "Claim not found") |
 | T6 | pass | org "organizer removes a guest's claim and the spot opens up (AC6, T6)" ✓ |
 | T7 | pass | org "a full slot can be claimed again after the organizer removes the claim (AC7, T7)" ✓ |
-| T8 | pass | `npm run check` exit 0; `npm run test:e2e` 9 passed; grep for `.skip/.only/.fixme/.todo(` in `tests` and `e2e` found nothing |
+| T8 | pass | `gate-r2.md` PASS on 2ebf9d4 (lint, typecheck, test, build, e2e); `git diff --stat 2ebf9d4 HEAD -- . ':!.factory'` is empty; grep for `.skip/.only/.fixme/.todo(` printed `no-skips` |
 | T9 | pass | org "each claim is listed under its own slot and only the clicked one goes (AC6, T9, E8, R4)" ✓ |
 | E1 | pass | unit "accepts either credential when the other is wrong (E1)" ✓ |
 | E2 | pass | unit "refuses another guest's claim key on the same slot (E2)" ✓ |
@@ -34,24 +33,24 @@ Files: `route` = `tests/unit/claims-route.test.ts`, `unit` = `tests/unit/claims.
 | E7 | pass | unit "lets a full slot take exactly one new claim after an organizer removal (AC7, E7)" ✓ |
 | E8 | pass | org "...(AC6, T9, E8, R4)" ✓: no `li` left, one slot "Remove" |
 | E9 | pass | org "a wrong organizer key cannot remove a claim (E9)" ✓ |
-| E10 | pass | Manual: `E10 events ["DELETE 404"]`, page shows "Claim not found"; after reload "0 of 2 claimed"; `E10 api claimed 0 claims 0` |
-| E11 | pass | Manual: `E11 events ["DELETE 404","pageerror: Claim not found"]`. No crash, but the guest sees no message and the stale "Ana: Lasagna / Remove my claim / 1 of 2 claimed" stays until reload; after reload "0 of 2 claimed". Finding for the product owner |
-| E12 | **fail** | Manual, 60-char name and 100-char dish, no spaces, 3 claims: `E12 360 {"docScroll":1406,"panelRight":336,"buttonRights":[1406,1406,1406]}`, `E12 1280 {"docScroll":1566,"panelRight":1096,"buttonRights":[1566,1566,1566]}`. Text runs over the pill and the slot "Remove". See `evidence/E12-360.png`, `evidence/E12-1280.png` (taken with an 80-char dish; same failure) |
+| E10 | pass | Manual, rerun r2: `E10 ["DELETE 404"] notFoundShown true staleLine 1`; after reload `api 0 0` |
+| E11 | pass | Manual, rerun r2: `E11 ["DELETE 404","pageerror: Claim not found"] notFoundShown false staleLine 1`; after reload `api 0 0`. No crash, but the guest sees no message until reload. Finding for the product owner |
+| E12 | **fail** | Organizer view passes for long claims: e2e "long unbroken names and dishes stay inside the panel at 360px (E12)" and "...1280px (E12)" ✓; `textHitsPill false` at both widths. **Guest view fails** with the same claims: `long guest 360 {"panelRight":336,"textRight":1201,"claimBtnRight":1216,"textHitsPill":true}`, `long guest 1280 {"panelRight":1096,"textRight":1361,"claimBtnRight":1376,"textHitsPill":true}`. This also happens with the base CSS (textRight 1137 / 1297). See `evidence/r2-head-long-guest-1280.png`, `r2-head-long-guest-360.png`, `r2-head-long-organizer-*.png` |
 | R1 | pass | unit guest-removal and count cases ✓; diff of `claims.test.ts` against c24372c changes only call shape and moves helpers, assertions unchanged |
 | R2 | pass | `e2e/remove-claim.spec.ts` "removing my claim frees the spot (AC6)" ✓; file unchanged by this work item |
 | R3 | pass | events "only lets the organizer edit the event" ✓ and added "only lets the organizer add or remove slots (R3)" ✓ |
 | R4 | pass | org "...(AC6, T9, E8, R4)" ✓: "Saved", new slot, claim line remains |
 | R5 | pass | org "slot Remove and claim Remove are separate (R5)" ✓ |
-| R6 | pass | Added org "another browser sees no remove button on someone else's claim (R6)" ✓; `globals.css` and `EventBoard.tsx` unchanged since c24372c |
+| R6 | **fail** | Own-claim button part passes: e2e "another browser sees no remove button on someone else's claim (R6)" ✓. **Layout changed on the guest page at 360px**: with short claims ("Ana: Lasagna") the pill now overlaps "I'll bring this": `short guest 360 ... "pillHitsAction":true`; with the base CSS `"pillHitsAction":false`. See `evidence/r2-head-short-guest-360.png` against `r2-base-short-guest-360.png` |
 | R7 | pass | `migrations.test.ts` "repairs drifted claimed counts..." ✓; unit "keeps the count equal to the listed claims through any churn (AC2)" ✓ |
 | R8 | pass | Added events "never exposes claim keys or guest emails in the public view (R8)" ✓ |
 | R9 | pass | `e2e/smoke.spec.ts` ✓; unit "emails a confirmation..." ✓ and "sends no email when the organizer removes a claim (R9)" ✓ |
 | R10 | pass | `e2e/smoke.spec.ts` "organizer creates a potluck and a guest signs up" ✓ |
 | R11 | pass | `README.md:36`: "Claim owner or organizer \| `x-claim-key` header, or the event's `x-organizer-key`" |
 
-## Notes for the builder (E12)
+## Notes for the builder
 
-- The new `<li>` in `components/ManageEvent.tsx` puts unbroken text in a flex row with no wrapping or `min-width: 0`, inside the fixed `240px 1fr 170px` `.slot-row` grid (`app/globals.css`).
-- The same weakness exists on the guest page, which this work item did not change: with the same input, scroll width is 1314 at 360px and 1474 at 1280px (organizer: 1406 and 1566).
-- With short names the organizer view fits at 1280px (`evidence/E12-short-organizer-1280.png`). At 360px both views already scroll sideways (558px), so the fixed grid is a narrow-screen problem independent of claim length.
-- E12 is a test-plan edge case, not an acceptance criterion.
+- R6: `.slot-row > * { min-width: 0; }` (`app/globals.css`) lets the `1fr` pill column collapse to 0 at narrow widths. On the guest page the 67px pill then spills over the "I'll bring this" button. On the organizer page the pill shrinks to 22px wide and 78px tall, and "claimed" spills out of it (`evidence/r2-head-short-organizer-360.png` against `r2-base-short-organizer-360.png`); it does not reach the slot "Remove".
+- E12: the guest claim line in `components/EventBoard.tsx` is bare text with no `claim-text` span, so the new wrapping rule does not apply to it. "Remove my claim" is pushed outside the panel.
+- The e2e E12 test covers only the organizer view and does not check the pill against the slot action, so the gate passes with both problems.
+- At 360px both views still scroll sideways because of the fixed `240px 1fr 170px` grid; this predates the work item and is not counted as a failure.

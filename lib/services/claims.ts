@@ -44,5 +44,8 @@ export function removeClaim(claimId: string, claimKey: string | null): void {
   const claim = claimsRepo.findById(claimId);
   if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
   assertClaimOwner(claim, claimKey);
-  claimsRepo.delete(claimId);
+  getDb().transaction(() => {
+    claimsRepo.delete(claimId);
+    slotsRepo.decrementClaimed(claim.slot_id);
+  })();
 }

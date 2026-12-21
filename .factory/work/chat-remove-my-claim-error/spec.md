@@ -84,3 +84,7 @@ Approving this spec approves this estimate.
 
 - While a claim's removal is in flight, its button is disabled and reads "Removing…" (UI-009 busy label), and repeat clicks are ignored, so a double click removes the claim once and shows no error.
 - If the DELETE succeeds but the refresh fails, the message is "Your claim was removed. Reload to see the latest." instead of "Couldn't remove your claim. Try again."
+
+### A2 · 2026-12-21 · review R-4
+
+If the DELETE returns 404 (claim already removed; key forgotten) and the following refresh fails, the message is "That claim was already removed. Reload to see the latest." rather than "Couldn't remove your claim. Try again." (retrying can't help because the key is gone).

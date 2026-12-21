@@ -36,15 +36,16 @@ export function EventBoard({ initial }: { initial: EventView }) {
     inFlight.current.add(claimId);
     setRemoving(new Set(inFlight.current));
     setError(null);
-    let removed = false;
+    let outcome: "removed" | "gone" | "failed" = "failed";
     try {
       await api.removeClaim(claimId, key);
       claimKeys.forget(claimId);
-      removed = true;
+      outcome = "removed";
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
         // The organizer already removed it; the stored key is now useless (FE-005).
         claimKeys.forget(claimId);
+        outcome = "gone";
         setError("That claim was already removed.");
       } else {
         setError(err instanceof ApiError ? err.message : REMOVE_FAILED);
@@ -53,7 +54,14 @@ export function EventBoard({ initial }: { initial: EventView }) {
     try {
       await refresh();
     } catch {
-      setError(removed ? "Your claim was removed. Reload to see the latest." : REMOVE_FAILED);
+      // The view is stale; when the claim is gone, retrying can't help (its key is forgotten), so ask for a reload.
+      setError(
+        outcome === "removed"
+          ? "Your claim was removed. Reload to see the latest."
+          : outcome === "gone"
+            ? "That claim was already removed. Reload to see the latest."
+            : REMOVE_FAILED,
+      );
     } finally {
       inFlight.current.delete(claimId);
       setRemoving(new Set(inFlight.current));

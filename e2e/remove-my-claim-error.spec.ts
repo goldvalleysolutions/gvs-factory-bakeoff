@@ -137,3 +137,19 @@ test("while a removal is in flight the button is disabled and reads Removing… 
   await expect(page.getByTestId("slot")).toContainText("0 of 2 claimed");
   await expect(page.locator(".error-text")).toHaveCount(0);
 });
+
+test("if the claim was already removed and the refresh fails, the message says so and asks for a reload (review R-4)", async ({ page, request }) => {
+  const ev = await createEvent(request, "Gone and refresh fails supper");
+  await page.goto(`/e/${ev.id}`);
+  await claimAsGuest(page);
+  const [claimId] = Object.keys(await storedClaims(page));
+  const res = await request.delete(`/api/claims/${claimId}`, { headers: { "x-organizer-key": ev.organizerKey } });
+  expect(res.status()).toBe(204);
+
+  await page.route(`**/api/events/${ev.id}`, (route) =>
+    route.request().method() === "GET" ? route.abort("failed") : route.continue(),
+  );
+  await page.getByRole("button", { name: "Remove my claim" }).click();
+  await expect(page.locator(".error-text")).toHaveText("That claim was already removed. Reload to see the latest.");
+  expect(await storedClaims(page)).not.toHaveProperty(claimId);
+});

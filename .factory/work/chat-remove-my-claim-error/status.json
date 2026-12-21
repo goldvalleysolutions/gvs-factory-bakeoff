@@ -6,10 +6,10 @@
   "surfaces": [
     "ui"
   ],
-  "stage": "review",
+  "stage": "build",
   "status": "running",
   "approved": true,
-  "round": 2,
+  "round": 3,
   "gate": {
     "result": "PASS",
     "commit": "cc18e35b9aa901f5cf6887b9bbd64d9d20f2569d",
@@ -63,9 +63,13 @@
     {
       "at": "2026-12-21T22:21:43.305Z",
       "stage": "review"
+    },
+    {
+      "at": "2026-12-21T22:22:48.348Z",
+      "stage": "build"
     }
   ],
   "createdAt": "2026-12-21T22:13:25.859Z",
-  "updatedAt": "2026-12-21T22:22:22.469Z",
+  "updatedAt": "2026-12-21T22:22:48.349Z",
   "approvedAt": "2026-12-21T22:14:25.002Z"
 }

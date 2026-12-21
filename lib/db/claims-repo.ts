@@ -23,6 +23,14 @@ export const claimsRepo = {
       .all(...slotIds) as ClaimRow[];
   },
 
+  update(id: string, fields: Partial<Pick<ClaimRow, "guest_name" | "dish">>): void {
+    const present = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
+    const keys = Object.keys(present);
+    if (keys.length === 0) return;
+    const set = keys.map((k) => `${k} = @${k}`).join(", ");
+    getDb().prepare(`UPDATE claims SET ${set} WHERE id = @id`).run({ ...present, id });
+  },
+
   delete(id: string): void {
     getDb().prepare("DELETE FROM claims WHERE id = ?").run(id);
   },

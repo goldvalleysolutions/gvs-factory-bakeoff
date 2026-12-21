@@ -1,0 +1,46 @@
+{
+  "id": "chat-edit-my-claim",
+  "title": "Let guests change what they're bringing",
+  "source": "chat",
+  "tier": 2,
+  "stage": "ship",
+  "status": "running",
+  "approved": true,
+  "budget": {
+    "estimateUsd": 12,
+    "spentUsd": 4.1,
+    "minutes": 47,
+    "warned": false
+  },
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-21T14:20:46.279Z",
+      "stage": "intake"
+    },
+    {
+      "at": "2026-12-21T14:20:51.885Z",
+      "stage": "readiness"
+    },
+    {
+      "at": "2026-12-21T14:29:46.804Z",
+      "stage": "build",
+      "note": "approved"
+    },
+    {
+      "at": "2026-12-21T14:33:33.954Z",
+      "stage": "test"
+    },
+    {
+      "at": "2026-12-21T14:39:41.180Z",
+      "stage": "review"
+    },
+    {
+      "at": "2026-12-21T14:43:48.193Z",
+      "stage": "ship"
+    }
+  ],
+  "createdAt": "2026-12-21T14:20:46.279Z",
+  "updatedAt": "2026-12-21T14:43:48.193Z",
+  "approvedAt": "2026-12-21T14:29:46.803Z"
+}

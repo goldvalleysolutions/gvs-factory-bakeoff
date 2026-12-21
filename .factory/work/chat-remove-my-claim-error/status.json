@@ -1,0 +1,106 @@
+{
+  "id": "chat-remove-my-claim-error",
+  "title": "Show an error and refresh when 'Remove my claim' fails",
+  "source": "chat",
+  "tier": 1,
+  "surfaces": [
+    "ui"
+  ],
+  "stage": "ship",
+  "status": "waiting",
+  "approved": true,
+  "round": 3,
+  "gate": {
+    "result": "PASS",
+    "commit": "40051d842eca653299c55d3907c02caad4f6c88f",
+    "round": 3,
+    "synced": true,
+    "at": "2026-12-21T22:26:44.838Z",
+    "failedAt": null,
+    "file": "gate-r3-synced.md"
+  },
+  "budget": {
+    "estimateUsd": 4,
+    "spentUsd": 2.1,
+    "minutes": 23,
+    "warned": false
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Merge PR 18?",
+      "choices": [
+        "Merge: you squash-merge PR 18 into duet2-v2",
+        "Not yet: leave the PR open"
+      ],
+      "askedAt": "2026-12-21T22:27:30.013Z",
+      "answer": null
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-21T22:13:25.859Z",
+      "stage": "intake"
+    },
+    {
+      "at": "2026-12-21T22:13:36.265Z",
+      "stage": "readiness"
+    },
+    {
+      "at": "2026-12-21T22:13:36.335Z",
+      "stage": "spec"
+    },
+    {
+      "at": "2026-12-21T22:14:25.003Z",
+      "stage": "build",
+      "note": "approved"
+    },
+    {
+      "at": "2026-12-21T22:16:59.729Z",
+      "stage": "test"
+    },
+    {
+      "at": "2026-12-21T22:18:03.147Z",
+      "stage": "review"
+    },
+    {
+      "at": "2026-12-21T22:18:32.723Z",
+      "stage": "build"
+    },
+    {
+      "at": "2026-12-21T22:20:01.272Z",
+      "stage": "test"
+    },
+    {
+      "at": "2026-12-21T22:21:43.305Z",
+      "stage": "review"
+    },
+    {
+      "at": "2026-12-21T22:22:48.348Z",
+      "stage": "build"
+    },
+    {
+      "at": "2026-12-21T22:24:01.726Z",
+      "stage": "test"
+    },
+    {
+      "at": "2026-12-21T22:25:16.750Z",
+      "stage": "review"
+    },
+    {
+      "at": "2026-12-21T22:26:45.029Z",
+      "stage": "ship"
+    }
+  ],
+  "createdAt": "2026-12-21T22:13:25.859Z",
+  "updatedAt": "2026-12-21T22:27:30.014Z",
+  "approvedAt": "2026-12-21T22:14:25.002Z",
+  "pr": "https://github.com/goldvalleysolutions/gvs-factory-bakeoff/pull/18",
+  "decision": {
+    "rules": "PASS",
+    "mode": "advise",
+    "reasons": [],
+    "commit": "437037959ae3364c555483b57b16802382fbd09b",
+    "at": "2026-12-21T22:27:07.210Z"
+  }
+}

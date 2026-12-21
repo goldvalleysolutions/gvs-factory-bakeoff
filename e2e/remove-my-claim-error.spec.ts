@@ -116,3 +116,24 @@ test("if the refresh fails after a successful removal, the message says it was r
   await page.reload();
   await expect(page.getByTestId("slot")).toContainText("0 of 2 claimed");
 });
+
+test("while a removal is in flight the button is disabled and reads Removing… (A1)", async ({ page, request }) => {
+  const ev = await createEvent(request, "Busy label supper");
+  await page.goto(`/e/${ev.id}`);
+  await claimAsGuest(page);
+
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/api/claims/*", async (route) => {
+    if (route.request().method() !== "DELETE") return route.continue();
+    await held;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Remove my claim" }).click();
+
+  await expect(page.getByRole("button", { name: "Removing…" })).toBeDisabled();
+  release();
+  await expect(page.getByRole("button", { name: "Removing…" })).toHaveCount(0);
+  await expect(page.getByTestId("slot")).toContainText("0 of 2 claimed");
+  await expect(page.locator(".error-text")).toHaveCount(0);
+});

@@ -14,7 +14,7 @@ export function claimSlot(slotId: string, input: CreateClaimInput): { claim: Cla
   const result = db.transaction(() => {
     const slot = slotsRepo.findById(slotId);
     if (!slot) throw new AppError("NOT_FOUND", "Slot not found");
-    if (slot.claimed_count >= slot.capacity) throw new AppError("SLOT_FULL", "This slot is already covered");
+    if (claimsRepo.countBySlot(slotId) >= slot.capacity) throw new AppError("SLOT_FULL", "This slot is already covered");
     const row: ClaimRow = {
       id: newId(),
       slot_id: slotId,
@@ -25,7 +25,6 @@ export function claimSlot(slotId: string, input: CreateClaimInput): { claim: Cla
       created_at: new Date().toISOString(),
     };
     claimsRepo.insert(row);
-    slotsRepo.incrementClaimed(slotId);
     return { row, slot };
   })();
 
@@ -41,8 +40,10 @@ export function claimSlot(slotId: string, input: CreateClaimInput): { claim: Cla
 }
 
 export function removeClaim(claimId: string, claimKey: string | null): void {
-  const claim = claimsRepo.findById(claimId);
-  if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
-  assertClaimOwner(claim, claimKey);
-  claimsRepo.delete(claimId);
+  getDb().transaction(() => {
+    const claim = claimsRepo.findById(claimId);
+    if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
+    assertClaimOwner(claim, claimKey);
+    claimsRepo.delete(claimId);
+  })();
 }

@@ -5,8 +5,8 @@ export const slotsRepo = {
   insert(row: SlotRow): void {
     getDb()
       .prepare(
-        `INSERT INTO slots (id, event_id, category, label, capacity, claimed_count, position, created_at)
-         VALUES (@id, @event_id, @category, @label, @capacity, @claimed_count, @position, @created_at)`,
+        `INSERT INTO slots (id, event_id, category, label, capacity, position, created_at)
+         VALUES (@id, @event_id, @category, @label, @capacity, @position, @created_at)`,
       )
       .run(row);
   },
@@ -26,14 +26,6 @@ export const slotsRepo = {
       .prepare("SELECT COALESCE(MAX(position), 0) + 1 AS next FROM slots WHERE event_id = ?")
       .get(eventId) as { next: number };
     return row.next;
-  },
-
-  incrementClaimed(id: string): void {
-    getDb().prepare("UPDATE slots SET claimed_count = claimed_count + 1 WHERE id = ?").run(id);
-  },
-
-  decrementClaimed(id: string): void {
-    getDb().prepare("UPDATE slots SET claimed_count = MAX(claimed_count - 1, 0) WHERE id = ?").run(id);
   },
 
   delete(id: string): void {

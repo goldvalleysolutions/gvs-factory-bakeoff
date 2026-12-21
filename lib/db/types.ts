@@ -14,7 +14,8 @@ export interface SlotRow {
   category: string;
   label: string;
   capacity: number;
-  claimed_count: number;
+  // The slots.claimed_count column is no longer read or written: a slot's count is the
+  // number of its claims (claimsRepo.countBySlot). Dropping the column needs its own migration.
   position: number;
   created_at: string;
 }

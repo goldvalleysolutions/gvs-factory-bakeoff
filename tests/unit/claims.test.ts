@@ -5,6 +5,7 @@ import { addSlot } from "@/lib/services/slots";
 import { claimSlot, removeClaim } from "@/lib/services/claims";
 import { outboxRepo } from "@/lib/db/outbox-repo";
 import { slotsRepo } from "@/lib/db/slots-repo";
+import { getDb } from "@/lib/db/index";
 
 let slotId: string;
 
@@ -34,6 +35,47 @@ describe("claims", () => {
     const [message] = outboxRepo.list();
     expect(message.to).toBe("ana@example.com");
     expect(message.subject).toContain("Greek salad");
+  });
+
+  it("lowers the count when a claim is removed", () => {
+    const { claim, claimKey } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
+    removeClaim(claim.id, claimKey);
+    const [slot] = getEventView(getEventIdForSlot()).slots;
+    expect(slot.claimed).toBe(0);
+    expect(slot.claims).toHaveLength(0);
+  });
+
+  it("can always be filled to capacity after people remove themselves", () => {
+    for (let i = 0; i < 3; i++) {
+      const { claim, claimKey } = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
+      removeClaim(claim.id, claimKey);
+    }
+    claimSlot(slotId, { guestName: "Ben", dish: "Chili" });
+    claimSlot(slotId, { guestName: "Cy", dish: "Curry" });
+    expect(getEventView(getEventIdForSlot()).slots[0].claimed).toBe(2);
+    expect(() => claimSlot(slotId, { guestName: "Di", dish: "Stew" })).toThrowError(/already covered/);
+  });
+
+  it("keeps the count equal to the listed claims through any mix of claims and removals", () => {
+    const a = claimSlot(slotId, { guestName: "Ana", dish: "Lasagna" });
+    const b = claimSlot(slotId, { guestName: "Ben", dish: "Chili" });
+    removeClaim(a.claim.id, a.claimKey);
+    const c = claimSlot(slotId, { guestName: "Cy", dish: "Curry" });
+    removeClaim(b.claim.id, b.claimKey);
+    removeClaim(c.claim.id, c.claimKey);
+    claimSlot(slotId, { guestName: "Di", dish: "Stew" });
+    for (const slot of getEventView(getEventIdForSlot()).slots) {
+      expect(slot.claimed).toBe(slot.claims.length);
+    }
+  });
+
+  it("reports the real count for a slot whose stored counter is already wrong", () => {
+    getDb().prepare("UPDATE slots SET claimed_count = 2 WHERE id = ?").run(slotId);
+    expect(getEventView(getEventIdForSlot()).slots[0].claimed).toBe(0);
+    claimSlot(slotId, { guestName: "Ben", dish: "Chili" });
+    claimSlot(slotId, { guestName: "Cy", dish: "Curry" });
+    expect(getEventView(getEventIdForSlot()).slots[0].claimed).toBe(2);
+    expect(() => claimSlot(slotId, { guestName: "Di", dish: "Stew" })).toThrowError(/already covered/);
   });
 });
 

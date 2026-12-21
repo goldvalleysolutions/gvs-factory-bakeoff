@@ -6,7 +6,7 @@
   "surfaces": [
     "ui"
   ],
-  "stage": "build",
+  "stage": "test",
   "status": "running",
   "approved": true,
   "round": 1,
@@ -21,8 +21,8 @@
   },
   "budget": {
     "estimateUsd": 4,
-    "spentUsd": 0.3,
-    "minutes": 5,
+    "spentUsd": 0.8,
+    "minutes": 8,
     "warned": false
   },
   "questions": [],
@@ -43,9 +43,13 @@
       "at": "2026-12-21T22:14:25.003Z",
       "stage": "build",
       "note": "approved"
+    },
+    {
+      "at": "2026-12-21T22:16:59.729Z",
+      "stage": "test"
     }
   ],
   "createdAt": "2026-12-21T22:13:25.859Z",
-  "updatedAt": "2026-12-21T22:16:48.445Z",
+  "updatedAt": "2026-12-21T22:16:59.729Z",
   "approvedAt": "2026-12-21T22:14:25.002Z"
 }

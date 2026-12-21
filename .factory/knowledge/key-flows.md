@@ -2,7 +2,7 @@
 
 <!-- Flows where a defect costs the most. Test planning and the coverage audit treat these as key. Confirmed by you. -->
 
-Status: **confirmed by the product owner at initialize (KF-1 to KF-6 as written).** Each flow lists where it lives and what currently tests it.
+Status: **confirmed by the product owner at initialize (KF-1 to KF-6 as written). KF-7 added by `chat-edit-my-claim` (approved 2026-12-21).** Each flow lists where it lives and what currently tests it.
 
 ## KF-1 Create a potluck and get the two links
 
@@ -41,6 +41,16 @@ Tests: `tests/unit/events.test.ts` checks the organizer key only. No test checks
 
 ## KF-6 Confirmation email
 
-A claim with an email adds an outbox message that contains the public event link (`publicBaseUrl()`).
+A claim with an email adds an outbox message that contains the public event link and the guest's private claim link (`privateClaimUrl`, built on `publicBaseUrl()`).
 Code: `lib/services/claims.ts`, `lib/mailer.ts`.
-Tests: `tests/unit/claims.test.ts`.
+Tests: `tests/unit/claims.test.ts`, `tests/unit/edit-claim.test.ts` (T7), `e2e/edit-claim.spec.ts` (T19).
+
+## KF-7 Guest edits their claim
+
+- **From the event page:** the guest uses Edit, shown only on claims whose key is in this browser.
+- **From any device:** the guest opens the private link `/c/:claimId?key=` and edits or removes the claim there. Opening it saves the key to that browser.
+- **API:** `PATCH /api/claims/:claimId` with `x-claim-key` and `{ guestName?, dish? }` (at least one). It returns 200 `{ claim }`, or 400, 401, 403 or 404. A bad private link gets the standard 404 (SEC-015).
+
+Why key: only the owner may change a claim, and the link must not leak data or reveal whether a claim exists.
+Code: `lib/services/claims.ts` (`updateClaim`, `findClaimForEdit`), `app/api/claims/[claimId]/route.ts`, `app/c/[claimId]/page.tsx`, `components/ClaimEditor.tsx`, `components/ClaimEditForm.tsx`, `components/EventBoard.tsx`.
+Tests: `tests/unit/edit-claim*.test.ts`, `e2e/edit-claim*.spec.ts`.

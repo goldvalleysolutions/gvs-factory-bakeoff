@@ -26,7 +26,20 @@
     "minutes": 37,
     "warned": false
   },
-  "questions": [],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Merge PR 17 (tier 2, touches security; R1–R4 left open)?",
+      "choices": [
+        "Merge as is: ship now and file R1 (guest remove error handling) as the next item",
+        "One more build round for R1 and R3: grants an extra round, then re-test, re-review and ask again",
+        "Drop the item: close PR 17"
+      ],
+      "askedAt": "2026-12-21T22:11:27.421Z",
+      "answer": "Merge as is. The merge is approved.",
+      "answeredAt": "2026-12-21T22:11:47.810Z"
+    }
+  ],
   "history": [
     {
       "at": "2026-12-21T21:47:56.710Z",
@@ -75,7 +88,7 @@
     }
   ],
   "createdAt": "2026-12-21T21:47:56.711Z",
-  "updatedAt": "2026-12-21T22:10:54.083Z",
+  "updatedAt": "2026-12-21T22:11:47.811Z",
   "approvedAt": "2026-12-21T21:49:55.621Z",
   "decision": {
     "rules": "ESCALATE",

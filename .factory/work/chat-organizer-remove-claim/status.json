@@ -7,23 +7,23 @@
     "ui",
     "security"
   ],
-  "stage": "build",
+  "stage": "test",
   "status": "running",
   "approved": true,
   "round": 2,
   "gate": {
     "result": "PASS",
-    "commit": "ef6e50af8ec6a5faeb1e5f6fed47e4b2311e20f7",
+    "commit": "2ebf9d40dbf196a0ef18b7e7c61630f1964527a5",
     "round": 2,
     "synced": false,
-    "at": "2026-12-21T21:59:52.403Z",
+    "at": "2026-12-21T22:00:36.650Z",
     "failedAt": null,
     "file": "gate-r2.md"
   },
   "budget": {
     "estimateUsd": 12,
-    "spentUsd": 1.9,
-    "minutes": 15,
+    "spentUsd": 2.25,
+    "minutes": 21,
     "warned": false
   },
   "questions": [],
@@ -52,9 +52,13 @@
     {
       "at": "2026-12-21T21:58:19.705Z",
       "stage": "build"
+    },
+    {
+      "at": "2026-12-21T22:00:36.792Z",
+      "stage": "test"
     }
   ],
   "createdAt": "2026-12-21T21:47:56.711Z",
-  "updatedAt": "2026-12-21T21:59:52.403Z",
+  "updatedAt": "2026-12-21T22:00:36.792Z",
   "approvedAt": "2026-12-21T21:49:55.621Z"
 }

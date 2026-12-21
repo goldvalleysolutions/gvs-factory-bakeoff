@@ -15,6 +15,7 @@ The look borrows from goldvalleysolutions.com: a dark, warm backdrop with transl
 | Form | `<form aria-label=…>` with `Field`s, one `primary` `Button`, `error-text` paragraph, busy label on submit | `components/ClaimForm.tsx` |
 | Shareable link | `CopyLink` | `components/CopyLink.tsx` |
 | New style | A class in `app/globals.css` that uses tokens | `.notice`, `.pill` in `app/globals.css` |
+| Confirm removing someone else's data | `window.confirm("Remove Ana's claim? Their spot opens up again.")` before the API call. Cancel sends nothing. Only for an organizer removing a guest's claim; slot **Remove** has no confirmation | `components/ManageEvent.tsx` |
 
 A new reusable component lives in `components/`, is small, takes typed props, and composes the classes above. Don't add a UI library or icon set without a standards change.
 
@@ -84,3 +85,4 @@ The human delegated these choices ("use your judgement and note the assumption")
 | Date | Change | Approved by |
 | --- | --- | --- |
 | 2026-12-21 | Baseline from `gvs-init`: carried UI-001…010 and tokens from `docs/style-guide.md`; added approved shapes, UI-011…013, brand differences, known deviations. | Human (product owner), 2026-12-21 |
+| 2026-12-21 | Approved shape: `window.confirm()` before an organizer removes someone else's claim. Brief `docs/briefs/2026-12-21-organizer-remove-claim.md`. | Human (product owner), 2026-12-21 (brief answer 1B; plan and UI standards addition approved) |

@@ -80,3 +80,39 @@ test("a network failure shows a friendly message, and the next try clears it (AC
   await expect(page.locator(".error-text")).toHaveCount(0);
   await expect(page.getByTestId("slot")).toContainText("0 of 2 claimed");
 });
+
+test("a double click on Remove my claim removes it once and shows no error (review R-1)", async ({ page, request }) => {
+  const ev = await createEvent(request, "Double click supper");
+  await page.goto(`/e/${ev.id}`);
+  await claimAsGuest(page);
+
+  let deletes = 0;
+  await page.route("**/api/claims/*", async (route) => {
+    if (route.request().method() !== "DELETE") return route.continue();
+    deletes++;
+    await new Promise((r) => setTimeout(r, 300));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Remove my claim" }).dblclick();
+
+  await expect(page.getByTestId("slot")).toContainText("0 of 2 claimed");
+  await expect(page.getByText("Ana: Lasagna")).toHaveCount(0);
+  await expect(page.locator(".error-text")).toHaveCount(0);
+  expect(deletes).toBe(1);
+});
+
+test("if the refresh fails after a successful removal, the message says it was removed (review R-2)", async ({ page, request }) => {
+  const ev = await createEvent(request, "Refresh fails supper");
+  await page.goto(`/e/${ev.id}`);
+  await claimAsGuest(page);
+
+  await page.route(`**/api/events/${ev.id}`, (route) =>
+    route.request().method() === "GET" ? route.abort("failed") : route.continue(),
+  );
+  await page.getByRole("button", { name: "Remove my claim" }).click();
+  await expect(page.locator(".error-text")).toHaveText("Your claim was removed. Reload to see the latest.");
+
+  await page.unroute(`**/api/events/${ev.id}`);
+  await page.reload();
+  await expect(page.getByTestId("slot")).toContainText("0 of 2 claimed");
+});

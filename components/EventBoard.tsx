@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type EventView, type Slot } from "@/lib/api-client";
 import { claimKeys } from "@/lib/claim-keys";
 import { CATEGORIES } from "@/lib/validation";
@@ -17,6 +17,8 @@ export function EventBoard({ initial }: { initial: EventView }) {
   const [openSlot, setOpenSlot] = useState<string | null>(null);
   const [mine, setMine] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<Set<string>>(new Set());
+  const inFlight = useRef<Set<string>>(new Set());
 
   const refresh = async () => setView(await api.getEvent(initial.event.id));
 
@@ -29,11 +31,16 @@ export function EventBoard({ initial }: { initial: EventView }) {
 
   async function removeClaim(claimId: string) {
     const key = claimKeys.get(claimId);
-    if (!key) return;
+    // Ignore repeat clicks while this claim's removal is in flight, so a double click can't report "already removed".
+    if (!key || inFlight.current.has(claimId)) return;
+    inFlight.current.add(claimId);
+    setRemoving(new Set(inFlight.current));
     setError(null);
+    let removed = false;
     try {
       await api.removeClaim(claimId, key);
       claimKeys.forget(claimId);
+      removed = true;
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
         // The organizer already removed it; the stored key is now useless (FE-005).
@@ -46,7 +53,10 @@ export function EventBoard({ initial }: { initial: EventView }) {
     try {
       await refresh();
     } catch {
-      setError(REMOVE_FAILED);
+      setError(removed ? "Your claim was removed. Reload to see the latest." : REMOVE_FAILED);
+    } finally {
+      inFlight.current.delete(claimId);
+      setRemoving(new Set(inFlight.current));
     }
   }
 
@@ -80,6 +90,7 @@ export function EventBoard({ initial }: { initial: EventView }) {
                 key={slot.id}
                 slot={slot}
                 mine={mine}
+                removing={removing}
                 open={openSlot === slot.id}
                 onOpen={() => setOpenSlot(slot.id)}
                 onClose={() => setOpenSlot(null)}
@@ -100,6 +111,7 @@ export function EventBoard({ initial }: { initial: EventView }) {
 function SlotRow({
   slot,
   mine,
+  removing,
   open,
   onOpen,
   onClose,
@@ -108,6 +120,7 @@ function SlotRow({
 }: {
   slot: Slot;
   mine: Set<string>;
+  removing: Set<string>;
   open: boolean;
   onOpen: () => void;
   onClose: () => void;
@@ -128,8 +141,13 @@ function SlotRow({
                     {c.guestName}: {c.dish}
                   </span>
                   {mine.has(c.id) && (
-                    <Button variant="danger" type="button" onClick={() => onRemove(c.id)}>
-                      Remove my claim
+                    <Button
+                      variant="danger"
+                      type="button"
+                      disabled={removing.has(c.id)}
+                      onClick={() => onRemove(c.id)}
+                    >
+                      {removing.has(c.id) ? "Removing…" : "Remove my claim"}
                     </Button>
                   )}
                 </li>

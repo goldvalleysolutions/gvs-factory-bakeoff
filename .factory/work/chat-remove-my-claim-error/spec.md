@@ -79,3 +79,8 @@ Approving this spec approves this estimate.
 ## Amendments
 
 <!-- ### A1 · YYYY-MM-DD · reason -->
+
+### A1 · 2026-12-21 · review R-1 and R-2
+
+- While a claim's removal is in flight, its button is disabled and reads "Removing…" (UI-009 busy label), and repeat clicks are ignored, so a double click removes the claim once and shows no error.
+- If the DELETE succeeds but the refresh fails, the message is "Your claim was removed. Reload to see the latest." instead of "Couldn't remove your claim. Try again."

@@ -1,0 +1,43 @@
+{
+  "id": "chat-remove-my-claim-error",
+  "title": "Show an error and refresh when 'Remove my claim' fails",
+  "source": "chat",
+  "tier": 1,
+  "surfaces": [
+    "ui"
+  ],
+  "stage": "build",
+  "status": "running",
+  "approved": true,
+  "round": 1,
+  "gate": null,
+  "budget": {
+    "estimateUsd": 4,
+    "spentUsd": 0.3,
+    "minutes": 5,
+    "warned": false
+  },
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-21T22:13:25.859Z",
+      "stage": "intake"
+    },
+    {
+      "at": "2026-12-21T22:13:36.265Z",
+      "stage": "readiness"
+    },
+    {
+      "at": "2026-12-21T22:13:36.335Z",
+      "stage": "spec"
+    },
+    {
+      "at": "2026-12-21T22:14:25.003Z",
+      "stage": "build",
+      "note": "approved"
+    }
+  ],
+  "createdAt": "2026-12-21T22:13:25.859Z",
+  "updatedAt": "2026-12-21T22:14:25.003Z",
+  "approvedAt": "2026-12-21T22:14:25.002Z"
+}

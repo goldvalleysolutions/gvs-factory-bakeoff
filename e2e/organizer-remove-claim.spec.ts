@@ -262,3 +262,20 @@ for (const width of [360, 1280]) {
     expect(overlaps(pill, action)).toBe(false);
   });
 }
+
+for (const width of [360, 1280]) {
+  test(`guest page: "Remove my claim" on a long claim stays clear of the pill at ${width}px (E12)`, async ({ page, request }) => {
+    const ev = await createEvent(request, "Own long claim supper");
+    const slotId = await addSlot(request, ev, "Main dish", 2);
+    const res = await request.post(`/api/slots/${slotId}/claims`, { data: { guestName: "N".repeat(60), dish: "D".repeat(100) } });
+    expect(res.status()).toBe(201);
+    const { claim, claimKey } = await res.json();
+    await page.addInitScript((keys) => localStorage.setItem("potluck:claims", keys), JSON.stringify({ [claim.id]: claimKey }));
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/e/${ev.id}`);
+    const slot = page.getByTestId("slot").first();
+    const pill = (await slot.getByText("1 of 2 claimed").boundingBox())!;
+    const button = (await slot.getByRole("button", { name: "Remove my claim" }).boundingBox())!;
+    expect(button.x + button.width).toBeLessThanOrEqual(pill.x + 0.5);
+  });
+}

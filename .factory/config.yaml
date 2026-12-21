@@ -1,0 +1,58 @@
+# gvs-factory-v2 project profile. Written by /factory-initialize; change it with /factory-update.
+version: 1
+
+project:
+  name: potluck
+  repos:              # one entry for a single repo; several for a multi-repo workspace
+    - path: .
+      role: app
+
+commands:             # what the developer and tester run; detected at initialize
+  install: npm ci   # A8: reproducible installs from package-lock.json (as in Dockerfile); use npm install only to add or change deps
+  lint: npm run lint
+  typecheck: npm run typecheck
+  test: npm test
+  e2e: npm run test:e2e   # builds and starts the app; TEST_HOOKS=1 enables test hooks
+  build: npm run build
+  coverage: ""
+  audit: npm audit --audit-level=high
+  secrets: gitleaks detect --no-banner
+  sast: semgrep scan --config auto --error
+  check: npm run check   # lint + typecheck + unit tests in one go
+
+intake:
+  sources: [chat]     # chat | trello | obsidian | file
+  trello:
+    board: ""
+    ready_list: "Ready"
+  readiness_threshold: 7   # of 8 checklist points
+
+design:
+  figma: ""           # file URL; read through the host's Figma MCP when present
+  style_guide: knowledge/ui-style.md
+
+pipeline:
+  profile: fast       # fast: one session with a context reset before test; strict: separate agents per stage
+  review_rounds: 3
+  branch_prefix: duet-v2-   # shared remote: every branch must start with duet-v2-
+  base_branch: duet-v2      # branch from and open PRs into this; never main
+  pr: true            # open a PR at the end; false keeps the branch local
+  auto_approve_tier0: false   # true lets tier-0 items approve their own one-paragraph spec
+
+budget:               # USD per work item, by tier. Approving the spec approves its estimate.
+  tier0: 1
+  tier1: 4
+  tier2: 12
+  tier3: 30
+  warn_at: 1.0
+  stop_at: 1.5
+
+environments:         # used by /factory-ship and post-deploy /factory-test
+  staging:
+    url: ""
+    deploy: ""        # command or "manual"
+    health: ""        # URL that returns 200 when up
+
+messaging:
+  # Decided by the host. The factory writes status.json and questions.md; the host relays them.
+  host: auto          # auto | claude-code | grok-build | grokbot | cursor

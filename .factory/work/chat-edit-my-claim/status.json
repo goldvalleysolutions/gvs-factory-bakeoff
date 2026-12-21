@@ -3,13 +3,13 @@
   "title": "Let guests change what they're bringing",
   "source": "chat",
   "tier": 2,
-  "stage": "ship",
-  "status": "running",
+  "stage": "done",
+  "status": "done",
   "approved": true,
   "budget": {
     "estimateUsd": 12,
-    "spentUsd": 4.1,
-    "minutes": 47,
+    "spentUsd": 4.3,
+    "minutes": 49,
     "warned": false
   },
   "questions": [],
@@ -38,9 +38,14 @@
     {
       "at": "2026-12-21T14:43:48.193Z",
       "stage": "ship"
+    },
+    {
+      "at": "2026-12-21T14:44:03.426Z",
+      "stage": "done"
     }
   ],
   "createdAt": "2026-12-21T14:20:46.279Z",
-  "updatedAt": "2026-12-21T14:43:48.193Z",
-  "approvedAt": "2026-12-21T14:29:46.803Z"
+  "updatedAt": "2026-12-21T14:44:03.426Z",
+  "approvedAt": "2026-12-21T14:29:46.803Z",
+  "pr": "https://github.com/goldvalleysolutions/gvs-factory-bakeoff/pull/8"
 }

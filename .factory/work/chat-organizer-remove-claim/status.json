@@ -13,10 +13,10 @@
   "round": 3,
   "gate": {
     "result": "PASS",
-    "commit": "b28f0a687a7bdd6ad1bf5b6c67bc4ceb899a133f",
+    "commit": "0085d9bb4bf997a3325b1a40ff9271cd2a464008",
     "round": 3,
     "synced": true,
-    "at": "2026-12-21T22:10:31.785Z",
+    "at": "2026-12-21T22:12:21.444Z",
     "failedAt": null,
     "file": "gate-r3-synced.md"
   },
@@ -88,7 +88,7 @@
     }
   ],
   "createdAt": "2026-12-21T21:47:56.711Z",
-  "updatedAt": "2026-12-21T22:11:47.811Z",
+  "updatedAt": "2026-12-21T22:12:21.445Z",
   "approvedAt": "2026-12-21T21:49:55.621Z",
   "decision": {
     "rules": "ESCALATE",

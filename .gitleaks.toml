@@ -1,0 +1,15 @@
+# gitleaks settings for scripts/verify-local.sh (gitleaks dir .).
+# Keeps the default rules and skips generated, git-ignored output:
+# Next.js build files hold random preview keys that look like secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated, git-ignored build and test output"
+paths = [
+  '''(^|/)\.next/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)data/''',
+  '''(^|/)test-results/''',
+  '''(^|/)playwright-report/''',
+]

@@ -1,4 +1,4 @@
-/* Design tokens: see docs/style-guide.md (UI-001 to UI-006). Components use these, never raw values. */
+/* Design tokens: see docs/ui-standards.md (UI-001 to UI-011). Components use these, never raw values. */
 :root {
   --gold: #edaa4b;
   --gold-rgb: 237 170 75;

@@ -6,7 +6,15 @@ import { claimKeys } from "@/lib/claim-keys";
 import { Button } from "./Button";
 import { Field } from "./Field";
 
-export function ClaimForm({ slotId, onDone, onCancel }: { slotId: string; onDone: () => void; onCancel: () => void }) {
+export function ClaimForm({
+  slotId,
+  onDone,
+  onCancel,
+}: {
+  slotId: string;
+  onDone: (created: { claimId: string; claimKey: string }) => void;
+  onCancel: () => void;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -22,7 +30,7 @@ export function ClaimForm({ slotId, onDone, onCancel }: { slotId: string; onDone
         email: String(form.get("email") || "") || undefined,
       });
       claimKeys.save(claim.id, claimKey);
-      onDone();
+      onDone({ claimId: claim.id, claimKey });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't save your claim. Try again.");
       setBusy(false);

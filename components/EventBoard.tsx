@@ -9,11 +9,17 @@ import { Panel } from "./Panel";
 import { Pill } from "./Pill";
 import { Button } from "./Button";
 import { ClaimForm } from "./ClaimForm";
+import { ClaimEditForm } from "./ClaimEditForm";
+import { PrivateClaimLink } from "./PrivateClaimLink";
+
+type Created = { slotId: string; claimId: string; claimKey: string };
 
 export function EventBoard({ initial }: { initial: EventView }) {
   const [view, setView] = useState(initial);
   const [openSlot, setOpenSlot] = useState<string | null>(null);
   const [mine, setMine] = useState<Set<string>>(new Set());
+  const [editing, setEditing] = useState<string | null>(null);
+  const [created, setCreated] = useState<Created | null>(null);
 
   const refresh = async () => setView(await api.getEvent(initial.event.id));
 
@@ -29,6 +35,8 @@ export function EventBoard({ initial }: { initial: EventView }) {
     if (!key) return;
     await api.removeClaim(claimId, key);
     claimKeys.forget(claimId);
+    setCreated((c) => (c?.claimId === claimId ? null : c));
+    setEditing((e) => (e === claimId ? null : e));
     await refresh();
   }
 
@@ -62,12 +70,29 @@ export function EventBoard({ initial }: { initial: EventView }) {
                 slot={slot}
                 mine={mine}
                 open={openSlot === slot.id}
-                onOpen={() => setOpenSlot(slot.id)}
+                created={created?.slotId === slot.id ? created : null}
+                editing={editing}
+                onOpen={() => {
+                  setCreated(null);
+                  setEditing(null);
+                  setOpenSlot(slot.id);
+                }}
                 onClose={() => setOpenSlot(null)}
-                onClaimed={async () => {
+                onClaimed={async ({ claimId, claimKey }) => {
                   setOpenSlot(null);
+                  setCreated({ slotId: slot.id, claimId, claimKey });
                   await refresh();
                 }}
+                onEdit={(claimId) => {
+                  setCreated(null);
+                  setOpenSlot(null);
+                  setEditing(claimId);
+                }}
+                onEditDone={async () => {
+                  setEditing(null);
+                  await refresh();
+                }}
+                onEditCancel={() => setEditing(null)}
                 onRemove={removeClaim}
               />
             ))}
@@ -82,20 +107,32 @@ function SlotRow({
   slot,
   mine,
   open,
+  created,
+  editing,
   onOpen,
   onClose,
   onClaimed,
+  onEdit,
+  onEditDone,
+  onEditCancel,
   onRemove,
 }: {
   slot: Slot;
   mine: Set<string>;
   open: boolean;
+  created: Created | null;
+  editing: string | null;
   onOpen: () => void;
   onClose: () => void;
-  onClaimed: () => void;
+  onClaimed: (created: { claimId: string; claimKey: string }) => void;
+  onEdit: (claimId: string) => void;
+  onEditDone: () => void;
+  onEditCancel: () => void;
   onRemove: (claimId: string) => void;
 }) {
   const full = slot.claimed >= slot.capacity;
+  const editingClaim = slot.claims.find((c) => c.id === editing && mine.has(c.id));
+  const editingKey = editingClaim ? claimKeys.get(editingClaim.id) : undefined;
   return (
     <div data-testid="slot" data-slot-id={slot.id}>
       <div className="slot-row">
@@ -107,9 +144,14 @@ function SlotRow({
                 <li key={c.id}>
                   {c.guestName}: {c.dish}
                   {mine.has(c.id) && (
-                    <Button variant="danger" type="button" onClick={() => onRemove(c.id)}>
-                      Remove my claim
-                    </Button>
+                    <>
+                      <Button variant="ghost" type="button" onClick={() => onEdit(c.id)} aria-label={`Edit ${c.guestName}: ${c.dish}`}>
+                        Edit
+                      </Button>
+                      <Button variant="danger" type="button" onClick={() => onRemove(c.id)}>
+                        Remove my claim
+                      </Button>
+                    </>
                   )}
                 </li>
               ))}
@@ -130,6 +172,13 @@ function SlotRow({
         </div>
       </div>
       {open && <ClaimForm slotId={slot.id} onDone={onClaimed} onCancel={onClose} />}
+      {created && <PrivateClaimLink claimId={created.claimId} claimKey={created.claimKey} intro="You're signed up!" />}
+      {editingClaim && editingKey && (
+        <div className="panel stack">
+          <ClaimEditForm claim={editingClaim} claimKey={editingKey} onSaved={onEditDone} onCancel={onEditCancel} />
+          <PrivateClaimLink claimId={editingClaim.id} claimKey={editingKey} />
+        </div>
+      )}
     </div>
   );
 }

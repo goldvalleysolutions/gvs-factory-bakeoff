@@ -1,0 +1,108 @@
+{
+  "id": "chat-organizer-remove-claim",
+  "title": "Let organizers remove any claim",
+  "source": "chat",
+  "tier": 2,
+  "surfaces": [
+    "ui",
+    "security"
+  ],
+  "stage": "done",
+  "status": "done",
+  "approved": true,
+  "round": 3,
+  "gate": {
+    "result": "PASS",
+    "commit": "0085d9bb4bf997a3325b1a40ff9271cd2a464008",
+    "round": 3,
+    "synced": true,
+    "at": "2026-12-21T22:12:21.444Z",
+    "failedAt": null,
+    "file": "gate-r3-synced.md"
+  },
+  "budget": {
+    "estimateUsd": 12,
+    "spentUsd": 3.5,
+    "minutes": 37,
+    "warned": false
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Merge PR 17 (tier 2, touches security; R1–R4 left open)?",
+      "choices": [
+        "Merge as is: ship now and file R1 (guest remove error handling) as the next item",
+        "One more build round for R1 and R3: grants an extra round, then re-test, re-review and ask again",
+        "Drop the item: close PR 17"
+      ],
+      "askedAt": "2026-12-21T22:11:27.421Z",
+      "answer": "Merge as is. The merge is approved.",
+      "answeredAt": "2026-12-21T22:11:47.810Z"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-21T21:47:56.710Z",
+      "stage": "intake"
+    },
+    {
+      "at": "2026-12-21T21:48:03.852Z",
+      "stage": "readiness"
+    },
+    {
+      "at": "2026-12-21T21:48:13.083Z",
+      "stage": "spec"
+    },
+    {
+      "at": "2026-12-21T21:49:55.621Z",
+      "stage": "build",
+      "note": "approved"
+    },
+    {
+      "at": "2026-12-21T21:56:16.087Z",
+      "stage": "test"
+    },
+    {
+      "at": "2026-12-21T21:58:19.705Z",
+      "stage": "build"
+    },
+    {
+      "at": "2026-12-21T22:00:36.792Z",
+      "stage": "test"
+    },
+    {
+      "at": "2026-12-21T22:02:49.753Z",
+      "stage": "build"
+    },
+    {
+      "at": "2026-12-21T22:04:27.661Z",
+      "stage": "test"
+    },
+    {
+      "at": "2026-12-21T22:08:48.668Z",
+      "stage": "review"
+    },
+    {
+      "at": "2026-12-21T22:10:39.393Z",
+      "stage": "ship"
+    },
+    {
+      "at": "2026-12-21T22:12:40.954Z",
+      "stage": "done"
+    }
+  ],
+  "createdAt": "2026-12-21T21:47:56.711Z",
+  "updatedAt": "2026-12-21T22:12:40.954Z",
+  "approvedAt": "2026-12-21T21:49:55.621Z",
+  "decision": {
+    "rules": "ESCALATE",
+    "mode": "advise",
+    "reasons": [
+      "tier 2 is above the auto-merge limit (1)",
+      "touches security"
+    ],
+    "commit": "423f1b05cd688782073569ef995d84844ed19735",
+    "at": "2026-12-21T22:10:54.083Z"
+  },
+  "pr": "https://github.com/goldvalleysolutions/gvs-factory-bakeoff/pull/17"
+}

@@ -33,7 +33,7 @@ The database is a SQLite file at `DATABASE_PATH` (default `./data/potluck.db`; `
 | POST | `/api/events/:id/slots` | Organizer | `{ category, label, capacity }` |
 | DELETE | `/api/events/:id/slots/:slotId` | Organizer | |
 | POST | `/api/slots/:slotId/claims` | Anyone | `{ guestName, dish, email? }`; returns `{ claim, claimKey }`; 409 `SLOT_FULL` when covered |
-| DELETE | `/api/claims/:claimId` | Claim owner | `x-claim-key` header |
+| DELETE | `/api/claims/:claimId` | Claim owner or organizer | `x-claim-key` header, or the event's `x-organizer-key` |
 | GET | `/api/test-hooks/outbox` | Tests | Only with `TEST_HOOKS=1` |
 | POST | `/api/test-hooks/reset` | Tests | Only with `TEST_HOOKS=1`; empties every table |
 

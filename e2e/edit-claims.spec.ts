@@ -156,9 +156,17 @@ test("the event page and the private page fit a 375px phone", async ({ page, req
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto(`/e/${eventId}`);
   const link = await signUp(page, "Ana", "Rolls");
-  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-  expect(await fits()).toBe(true);
+  // No horizontal scrolling, and nothing cut off: panels clip their overflow, so scrollWidth alone can't see it.
+  const overflow = () =>
+    page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      const past = [...document.querySelectorAll("body *")]
+        .filter((el) => el.getBoundingClientRect().right > width + 0.5)
+        .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+      return { scrolls: document.documentElement.scrollWidth > width, past };
+    });
+  expect(await overflow()).toEqual({ scrolls: false, past: [] });
   await page.goto(link);
   await expect(page.getByLabel("Your name")).toBeVisible();
-  expect(await fits()).toBe(true);
+  expect(await overflow()).toEqual({ scrolls: false, past: [] });
 });

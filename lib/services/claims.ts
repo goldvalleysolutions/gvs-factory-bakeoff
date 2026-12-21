@@ -9,11 +9,8 @@ import type { CreateClaimInput, UpdateClaimInput } from "../validation";
 import { publicBaseUrl, sendEmail } from "../mailer";
 import { assertClaimOwner } from "./access";
 import type { PublicClaim } from "./events";
+import { privateClaimPath } from "../claim-links";
 
-/** The guest's private link for one claim (ID-003: only ever shown or sent to that guest). */
-export function privateClaimPath(claimId: string, claimKey: string): string {
-  return `/c/${encodeURIComponent(claimId)}?key=${encodeURIComponent(claimKey)}`;
-}
 
 function toPublicClaim(row: ClaimRow): PublicClaim {
   return { id: row.id, guestName: row.guest_name, dish: row.dish };

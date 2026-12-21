@@ -3,25 +3,34 @@
 import { useEffect, useState } from "react";
 import { api, type EventView, type Slot } from "@/lib/api-client";
 import { claimKeys } from "@/lib/claim-keys";
+import { privateClaimPath } from "@/lib/claim-links";
 import { CATEGORIES } from "@/lib/validation";
 import { formatWhen } from "@/lib/format";
 import { Panel } from "./Panel";
 import { Pill } from "./Pill";
 import { Button } from "./Button";
 import { ClaimForm } from "./ClaimForm";
+import { CopyLink } from "./CopyLink";
 
 export function EventBoard({ initial }: { initial: EventView }) {
   const [view, setView] = useState(initial);
   const [openSlot, setOpenSlot] = useState<string | null>(null);
-  const [mine, setMine] = useState<Set<string>>(new Set());
+  // Claim id → claim key, for the claims this browser made or opened (FE-005).
+  const [mine, setMine] = useState<Map<string, string>>(new Map());
+  // The private link for a claim made just now. Kept in memory only, so it's shown once.
+  const [justClaimed, setJustClaimed] = useState<string | null>(null);
 
   const refresh = async () => setView(await api.getEvent(initial.event.id));
 
   useEffect(() => {
-    const ids = view.slots.flatMap((s) => s.claims.map((c) => c.id)).filter((id) => claimKeys.get(id));
+    const owned = new Map<string, string>();
+    for (const claim of view.slots.flatMap((s) => s.claims)) {
+      const key = claimKeys.get(claim.id);
+      if (key) owned.set(claim.id, key);
+    }
     // Claim keys live in localStorage, which only exists in the browser.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMine(new Set(ids));
+    setMine(owned);
   }, [view]);
 
   async function removeClaim(claimId: string) {
@@ -51,6 +60,22 @@ export function EventBoard({ initial }: { initial: EventView }) {
           </p>
         </Panel>
       )}
+      {justClaimed && (
+        <Panel>
+          <div className="stack">
+            <p className="notice flush">
+              You&apos;re signed up. Keep this link: it&apos;s the only way to change or remove your claim from another
+              device. Anyone who has it can change your claim, so don&apos;t share it.
+            </p>
+            <CopyLink label="Your private link" url={justClaimed} />
+            <div>
+              <Button type="button" variant="ghost" onClick={() => setJustClaimed(null)}>
+                Done
+              </Button>
+            </div>
+          </div>
+        </Panel>
+      )}
       <Panel title="What's needed">
         {slots.length === 0 && <p className="muted">The organizer hasn&apos;t added anything yet.</p>}
         {byCategory.map((group) => (
@@ -64,8 +89,9 @@ export function EventBoard({ initial }: { initial: EventView }) {
                 open={openSlot === slot.id}
                 onOpen={() => setOpenSlot(slot.id)}
                 onClose={() => setOpenSlot(null)}
-                onClaimed={async () => {
+                onClaimed={async (claimId, claimKey) => {
                   setOpenSlot(null);
+                  setJustClaimed(`${window.location.origin}${privateClaimPath(claimId, claimKey)}`);
                   await refresh();
                 }}
                 onRemove={removeClaim}
@@ -88,11 +114,11 @@ function SlotRow({
   onRemove,
 }: {
   slot: Slot;
-  mine: Set<string>;
+  mine: Map<string, string>;
   open: boolean;
   onOpen: () => void;
   onClose: () => void;
-  onClaimed: () => void;
+  onClaimed: (claimId: string, claimKey: string) => void;
   onRemove: (claimId: string) => void;
 }) {
   const full = slot.claimed >= slot.capacity;
@@ -105,11 +131,18 @@ function SlotRow({
             <ul className="claim-list">
               {slot.claims.map((c) => (
                 <li key={c.id}>
-                  {c.guestName}: {c.dish}
+                  <span className="claim-text">
+                    {c.guestName}: {c.dish}
+                  </span>
                   {mine.has(c.id) && (
-                    <Button variant="danger" type="button" onClick={() => onRemove(c.id)}>
-                      Remove my claim
-                    </Button>
+                    <span className="claim-actions">
+                      <a className="btn btn-ghost" href={privateClaimPath(c.id, mine.get(c.id)!)}>
+                        Edit
+                      </a>
+                      <Button variant="danger" type="button" onClick={() => onRemove(c.id)}>
+                        Remove my claim
+                      </Button>
+                    </span>
                   )}
                 </li>
               ))}

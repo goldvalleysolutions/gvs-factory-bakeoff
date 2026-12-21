@@ -79,4 +79,7 @@ export const api = {
 
   removeClaim: (claimId: string, claimKey: string) =>
     request<void>(`/api/claims/${claimId}`, { method: "DELETE", headers: { "x-claim-key": claimKey } }),
+
+  removeClaimAsOrganizer: (claimId: string, organizerKey: string) =>
+    request<void>(`/api/claims/${claimId}`, { method: "DELETE", headers: { "x-organizer-key": organizerKey } }),
 };

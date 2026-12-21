@@ -7,7 +7,8 @@ import { eventsRepo } from "../db/events-repo";
 import type { ClaimRow } from "../db/types";
 import type { CreateClaimInput } from "../validation";
 import { publicBaseUrl, sendEmail } from "../mailer";
-import { assertClaimOwner } from "./access";
+import { assertCanRemoveClaim, type RemoveClaimKeys } from "./access";
+import { getEventOrThrow } from "./events";
 
 export function claimSlot(slotId: string, input: CreateClaimInput): { claim: ClaimRow; claimKey: string } {
   const db = getDb();
@@ -40,11 +41,15 @@ export function claimSlot(slotId: string, input: CreateClaimInput): { claim: Cla
   return { claim: result.row, claimKey: result.row.claim_key };
 }
 
-export function removeClaim(claimId: string, claimKey: string | null): void {
-  const claim = claimsRepo.findById(claimId);
-  if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
-  assertClaimOwner(claim, claimKey);
+/** Removes a claim for its guest (claim key) or for the event's organizer (organizer key). */
+export function removeClaim(claimId: string, keys: RemoveClaimKeys): void {
   getDb().transaction(() => {
+    const claim = claimsRepo.findById(claimId);
+    if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
+    const slot = slotsRepo.findById(claim.slot_id);
+    if (!slot) throw new AppError("NOT_FOUND", "Claim not found");
+    const event = getEventOrThrow(slot.event_id);
+    assertCanRemoveClaim(claim, event, keys);
     claimsRepo.delete(claimId);
     slotsRepo.decrementClaimed(claim.slot_id);
   })();

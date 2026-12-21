@@ -93,6 +93,26 @@ export function ManageEvent({ initial, organizerKey }: { initial: EventView; org
             <div>
               <div className="slot-label">{slot.label}</div>
               <div className="faint">{slot.category}</div>
+              {slot.claims.length > 0 && (
+                <ul className="claim-list">
+                  {slot.claims.map((c) => (
+                    <li key={c.id}>
+                      {c.guestName}: {c.dish}
+                      <Button
+                        variant="danger"
+                        type="button"
+                        aria-label={`Remove ${c.guestName}'s claim`}
+                        onClick={() => {
+                          if (!window.confirm(`Remove ${c.guestName}'s claim? Their spot opens up again.`)) return;
+                          run(() => api.removeClaimAsOrganizer(c.id, organizerKey));
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             <Pill done={slot.claimed >= slot.capacity}>
               {slot.claimed} of {slot.capacity} claimed

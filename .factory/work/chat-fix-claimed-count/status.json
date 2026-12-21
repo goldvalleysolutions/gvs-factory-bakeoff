@@ -7,8 +7,8 @@
     "ui",
     "data"
   ],
-  "stage": "ship",
-  "status": "waiting",
+  "stage": "done",
+  "status": "done",
   "approved": true,
   "round": 1,
   "gate": {
@@ -36,7 +36,8 @@
         "Not yet"
       ],
       "askedAt": "2026-12-21T21:16:15.481Z",
-      "answer": null
+      "answer": "Merge as is (human approved; PR #14 squash-merged into duet2-v2 by the human)",
+      "answeredAt": "2026-12-21T21:16:38.897Z"
     }
   ],
   "history": [
@@ -68,10 +69,14 @@
     {
       "at": "2026-12-21T21:14:59.239Z",
       "stage": "ship"
+    },
+    {
+      "at": "2026-12-21T21:16:41.487Z",
+      "stage": "done"
     }
   ],
   "createdAt": "2026-12-21T21:10:16.544Z",
-  "updatedAt": "2026-12-21T21:16:15.481Z",
+  "updatedAt": "2026-12-21T21:16:41.487Z",
   "approvedAt": "2026-12-21T21:11:29.316Z",
   "pr": "https://github.com/goldvalleysolutions/gvs-factory-bakeoff/pull/14",
   "decision": {

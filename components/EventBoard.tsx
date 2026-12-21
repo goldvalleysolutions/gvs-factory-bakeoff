@@ -105,7 +105,9 @@ function SlotRow({
             <ul className="claim-list">
               {slot.claims.map((c) => (
                 <li key={c.id}>
-                  {c.guestName}: {c.dish}
+                  <span className="claim-text">
+                    {c.guestName}: {c.dish}
+                  </span>
                   {mine.has(c.id) && (
                     <Button variant="danger" type="button" onClick={() => onRemove(c.id)}>
                       Remove my claim

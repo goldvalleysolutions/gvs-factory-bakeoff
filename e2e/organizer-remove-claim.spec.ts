@@ -220,3 +220,45 @@ for (const width of [360, 1280]) {
     expect(scrollWidth).toBeLessThanOrEqual(baseline);
   });
 }
+
+function overlaps(a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+for (const width of [360, 1280]) {
+  test(`guest page: long claims do not run into the pill at ${width}px (E12)`, async ({ page, request }) => {
+    const ev = await createEvent(request, "Long guest supper");
+    const slotId = await addSlot(request, ev, "Main dish", 3);
+    for (let i = 0; i < 2; i++) {
+      const res = await request.post(`/api/slots/${slotId}/claims`, {
+        data: { guestName: `${i}${"N".repeat(59)}`, dish: "D".repeat(100) },
+      });
+      expect(res.status()).toBe(201);
+    }
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/e/${ev.id}`);
+    const slot = page.getByTestId("slot").first();
+    const pill = (await slot.getByText("2 of 3 claimed").boundingBox())!;
+    for (const li of await slot.locator(".claim-list li").all()) {
+      const right = await li.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return Math.max(el.getBoundingClientRect().right, range.getBoundingClientRect().right, el.getBoundingClientRect().left + el.scrollWidth);
+      });
+      expect(right).toBeLessThanOrEqual(pill.x + 0.5);
+    }
+  });
+
+  test(`guest page: the pill does not cover "I'll bring this" at ${width}px (R6)`, async ({ page, request }) => {
+    const ev = await createEvent(request, "Short guest supper");
+    const slotId = await addSlot(request, ev, "Main dish", 2);
+    const res = await request.post(`/api/slots/${slotId}/claims`, { data: { guestName: "Ana", dish: "Lasagna" } });
+    expect(res.status()).toBe(201);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/e/${ev.id}`);
+    const slot = page.getByTestId("slot").first();
+    const pill = (await slot.getByText("1 of 2 claimed").boundingBox())!;
+    const action = (await slot.getByRole("button", { name: "I'll bring this" }).boundingBox())!;
+    expect(overlaps(pill, action)).toBe(false);
+  });
+}

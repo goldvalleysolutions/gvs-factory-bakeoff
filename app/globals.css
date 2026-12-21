@@ -121,7 +121,7 @@ select.control option { color: #111; }
   padding: var(--space-3) 0;
   border-top: 1px solid var(--panel-border);
 }
-.slot-row > * { min-width: 0; }
+.slot-row > :first-child { min-width: 0; }
 .slot-label { font-weight: 600; overflow-wrap: anywhere; }
 .claim-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; font-size: 14px; color: var(--text-muted); }
 .claim-list li { display: flex; align-items: center; gap: var(--space-2); padding: 2px 0; }

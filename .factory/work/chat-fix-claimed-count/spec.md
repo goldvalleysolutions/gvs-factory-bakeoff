@@ -75,9 +75,9 @@ Approving this spec approves this estimate.
 
 ## Approval
 
-- Status: draft
-- Approved by:
-- Approved at:
+- Status: approved
+- Approved by: product owner (chat)
+- Approved at: 2026-12-21
 
 ## Amendments
 

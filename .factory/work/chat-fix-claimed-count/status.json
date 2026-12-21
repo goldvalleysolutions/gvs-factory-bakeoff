@@ -7,10 +7,10 @@
     "ui",
     "data"
   ],
-  "stage": "approval",
-  "status": "waiting-approval",
-  "approved": false,
-  "round": 0,
+  "stage": "build",
+  "status": "running",
+  "approved": true,
+  "round": 1,
   "gate": null,
   "budget": {
     "estimateUsd": 4,
@@ -31,8 +31,14 @@
     {
       "at": "2026-12-21T21:10:31.533Z",
       "stage": "spec"
+    },
+    {
+      "at": "2026-12-21T21:11:29.316Z",
+      "stage": "build",
+      "note": "approved"
     }
   ],
   "createdAt": "2026-12-21T21:10:16.544Z",
-  "updatedAt": "2026-12-21T21:11:11.450Z"
+  "updatedAt": "2026-12-21T21:11:29.316Z",
+  "approvedAt": "2026-12-21T21:11:29.316Z"
 }

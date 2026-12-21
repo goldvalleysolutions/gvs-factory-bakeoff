@@ -110,3 +110,7 @@ Approving this spec approves this estimate.
 ## Amendments
 
 <!-- ### A1 · YYYY-MM-DD · reason -->
+
+### A1 · 2026-12-21 · test round 1–2 layout failures (E12, R6)
+
+`components/EventBoard.tsx` (guest page) is also touched: claim text is wrapped in `.claim-text` so long unbroken names and dishes wrap inside the slot row, as on the organizer view. CSS: `.slot-row > :first-child { min-width: 0 }`, `.claim-text { overflow-wrap: anywhere }`, `.claim-list .btn { flex-shrink: 0 }`. The guest flow is otherwise unchanged. Reason: the tester found long text overflowing the panel (E12) on both pages, and the shared `.slot-row` CSS couldn't be fixed for one page alone.

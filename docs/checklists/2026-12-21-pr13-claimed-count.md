@@ -6,3 +6,12 @@
 **Look at:**
 - **Migration / production data:** `002_recount_claimed.sql` resets every wrong `claimed_count` to the real number of claims on first start. It can only be undone by restoring a DB backup. To try it: on a copy of an old DB with a "ghost" count, start the app and check the pill now matches the people listed.
 - **Container gate exception + base image:** trivy finds 35 HIGH/CRITICAL issues, all in the Node base image's bundled npm (already on `duet2-v1`). A follow-up brief is owed: "Clear HIGH/CRITICAL findings in the runtime image". If you want a real container PASS, run `scripts/verify-local.sh` with normal network access.
+
+## Outcome (2026-12-21)
+
+- Hands-on test: **OK** (human).
+- Assumptions, accepted on the human's delegated judgement:
+  1. The container gate stays a recorded exception for this change. It's not a PASS, and it's not a precedent: the next change that needs the container gate should run `verify-local.sh` where `deb.debian.org` is reachable. The base-image findings still need the follow-up brief.
+  2. Ship checklists and their screenshots live in `docs/checklists/`.
+  3. `elapsed_hours` (0.4) is estimated from session timestamps. `hours_waiting_on_mike` is 0.0: about one minute from merge to OK.
+- `duet2-v1` → `main` is the human's merge. The factory never merges to `main`.

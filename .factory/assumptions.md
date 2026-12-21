@@ -14,3 +14,9 @@ The product owner answered Q4 and delegated the rest to the factory's judgement.
 | 8 | Removing a slot with claims | Allowed after a UI confirm step showing the claim count. | `backend-patterns.md` BE-020 |
 | 9 | Raw values in `globals.css` | UI-003 applies to components; `globals.css` may hold one-off raw values. | `ui-style.md` UI-003 |
 | – | Key flows | KF-001 to KF-007 adopted as drafted. | `key-flows.md` |
+
+# Run decisions and assumptions
+
+| Date | Item | Decision | Why |
+| --- | --- | --- | --- |
+| 2026-12-21 | chat-fix-claimed-count | Final factory records (merge answer, `done` status) go to `duet2-v2` in a small records-only PR after the work PR is merged. | The human merges PRs, so the item's state after the merge can't ride in the work PR; the product owner left this to the factory's judgement. Future items follow the same pattern. |

@@ -9,15 +9,19 @@
 
 ## Checks at hand-off
 
-| Check | Result |
-| --- | --- |
-| Lint |  |
-| Typecheck |  |
-| Unit and integration tests |  |
-| E2E |  |
-| Build |  |
-| Dependency audit |  |
-| Secret scan |  |
+From `gate-r1.md` (GATE: PASS, round 1, commit 99d2047; commands read from origin/duet2-v2):
+
+| Check | Result | Detail |
+| --- | --- | --- |
+| protected paths | pass |  |
+| install | pass | `npm ci` · 11s |
+| lint | pass | `npm run lint` · 2s |
+| typecheck | pass | `npm run typecheck` · 1s |
+| test | pass | `npm test` · 1s |
+| e2e | pass | `npm run test:e2e` · 10s |
+| build | pass | `npm run build` · 3s |
+| audit | pass | `npm audit --audit-level=high` · 0s |
+| secrets | pass | `gitleaks detect --no-banner` · 1s |
 
 ## Review findings
 

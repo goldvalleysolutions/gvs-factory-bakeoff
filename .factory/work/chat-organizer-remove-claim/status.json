@@ -12,12 +12,12 @@
   "approved": true,
   "round": 1,
   "gate": {
-    "result": "FAIL",
-    "commit": "fad78f455323d9ef1183f19a478daf5ebe425bb6",
+    "result": "PASS",
+    "commit": "99d204749c42ce7af80ab90951b1e734a8c86cf5",
     "round": 1,
     "synced": false,
-    "at": "2026-12-21T21:54:58.010Z",
-    "failedAt": "clean tree",
+    "at": "2026-12-21T21:55:34.409Z",
+    "failedAt": null,
     "file": "gate-r1.md"
   },
   "budget": {
@@ -47,6 +47,6 @@
     }
   ],
   "createdAt": "2026-12-21T21:47:56.711Z",
-  "updatedAt": "2026-12-21T21:54:58.011Z",
+  "updatedAt": "2026-12-21T21:55:34.409Z",
   "approvedAt": "2026-12-21T21:49:55.621Z"
 }

@@ -1,21 +1,21 @@
-GATE: FAIL
-COMMIT: fad78f455323d9ef1183f19a478daf5ebe425bb6
+GATE: PASS
+COMMIT: 99d204749c42ce7af80ab90951b1e734a8c86cf5
 ROUND: 1
 SYNCED: no
 
 ## Summary
 
-- Failed at **clean tree**; the end of its output is below, the full log is `gate-r1.log`
+- Every configured check passed
 - Commands read from origin/duet2-v2
 
 | Check | Result | Detail |
 | --- | --- | --- |
-| clean tree | fail | 1 uncommitted file(s) |
 | protected paths | pass |  |
-
-## Failure
-
-```
-Commit these first:
-factory/telemetry/events.jsonl
-```
+| install | pass | `npm ci` · 11s |
+| lint | pass | `npm run lint` · 2s |
+| typecheck | pass | `npm run typecheck` · 1s |
+| test | pass | `npm test` · 1s |
+| e2e | pass | `npm run test:e2e` · 10s |
+| build | pass | `npm run build` · 3s |
+| audit | pass | `npm audit --audit-level=high` · 0s |
+| secrets | pass | `gitleaks detect --no-banner` · 1s |

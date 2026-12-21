@@ -2,10 +2,16 @@
 
 ## Summary
 
-- 
+- Tier 1 bug fix shipped in one round: gate passed first time, 6/6 tests, review 0/0/0/0.
+- Spend about $1.35 of the $4 budget.
+- Builder, tester and reviewer ran as fresh agents (Opus, Sonnet, Sonnet).
 
 | Stage | Result | Minutes | Spend | Notes |
 | --- | --- | --- | --- | --- |
+| intake, readiness, spec | ACCEPT, 8/8, approved | 8 | $0.50 | cause found in `removeClaim` |
+| build | gate r1 PASS | 3 | $0.50 | fresh agent |
+| test | 6/6 pass | 1 | $0.20 | AC4 test guards behaviour that already held |
+| review | 0 critical, 0 high, 0 medium, 0 low | 1 | $0.15 | conventions, ux, ui, data |
 
 ## Checks at hand-off
 
@@ -25,8 +31,8 @@ Gate round 1, PASS at `2936c8e`.
 
 ## Review findings
 
-<!-- ID, severity, rule, resolution. Nitpicks filtered out are counted, not listed. -->
+None.
 
 ## Lessons
 
-<!-- Candidate knowledge rules or factory improvements. Proposed, not applied. -->
+- `slotsRepo.decrementClaimed` existed but was never called; an unused repo helper next to a stored counter is a sign of a missed write path.

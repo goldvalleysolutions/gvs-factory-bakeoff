@@ -11,7 +11,7 @@ Removing your claim now frees your spot on the slot, and slots that were stuck s
 
 ## Why this approach
 
-<!-- Options considered and why this one won. -->
+
 Two options were acceptable (BE-018): keep the stored count correct on every write, or compute it from claims on every read. Keeping it correct reuses the existing `decrementClaimed` helper and the existing capacity check, and is the smaller change.
 
 ## What users will notice
@@ -26,4 +26,4 @@ The pill always matches the names listed, and a slot can be filled to its capaci
 
 ## Left open
 
-(nothing yet)
+Nothing. The repair migration has no down step; it only rewrites a count derived from the claims table.

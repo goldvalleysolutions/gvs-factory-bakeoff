@@ -161,7 +161,9 @@ test.describe("waitlist on a full slot", () => {
     const guest = await fresh.newPage();
     await guest.goto(`${link.pathname}${link.search}`);
     const editForm = guest.getByRole("form", { name: "Edit your claim" });
+    await expect(editForm.getByLabel("Your name")).toHaveValue("Ben");
     await expect(editForm.getByLabel("What you'll bring")).toHaveValue("Stew");
+    await expect(guest.getByText("Main dish")).toBeVisible();
     await editForm.getByLabel("What you'll bring").fill("Soup");
     await editForm.getByRole("button", { name: /Save/ }).click();
     await expect(editForm.getByLabel("What you'll bring")).toHaveValue("Soup");
@@ -171,8 +173,12 @@ test.describe("waitlist on a full slot", () => {
     await page.reload();
     const soup = row.getByRole("listitem").filter({ hasText: "Ben: Soup" });
     await soup.getByRole("button", { name: "Edit" }).click();
-    await expect(page.getByRole("form", { name: "Edit your claim" })).toBeVisible();
-    await soup.getByRole("button", { name: "Remove my claim" }).click();
+    const mine = page.getByRole("form", { name: "Edit your claim" });
+    await mine.getByLabel("What you'll bring").fill("Bread");
+    await mine.getByRole("button", { name: "Save" }).click();
+    await expect(mine).toBeHidden();
+    const bread = row.getByRole("listitem").filter({ hasText: "Ben: Bread" });
+    await bread.getByRole("button", { name: "Remove my claim" }).click();
     await expect(row.getByRole("listitem")).toHaveCount(0);
   });
 
@@ -218,5 +224,40 @@ test.describe("waitlist on a full slot", () => {
     }));
     expect(Object.keys(stored.claims)).toHaveLength(1);
     expect(stored.waitlist).toEqual({});
+  });
+
+  // E3, slot removed
+  test("a stale leave button after the slot was removed just refreshes the page", async ({ page }) => {
+    const { eventId, organizerKey, slotIds, eventUrl } = await setUp(page.request, "Vanished supper", ["Main dish", "Dessert"]);
+    await apiClaim(page.request, slotIds[0], "Ana");
+    await page.goto(eventUrl);
+    await uiJoin(page, "Main dish", "Ben", "Stew", "ben@example.com");
+    const removed = await page.request.delete(`/api/events/${eventId}/slots/${slotIds[0]}`, {
+      headers: { "x-organizer-key": organizerKey },
+    });
+    expect(removed.ok()).toBe(true);
+
+    const errors: Error[] = [];
+    page.on("pageerror", (e) => errors.push(e));
+    await slotRow(page, "Main dish").getByRole("button", { name: "Leave the waitlist" }).click();
+    await expect(slotRow(page, "Main dish")).toHaveCount(0);
+    await expect(slotRow(page, "Dessert")).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("potluck:waitlist") ?? "{}"))).toEqual({});
+    expect(errors).toEqual([]);
+  });
+
+  // R7
+  test("the manage page of an event with waiting guests shows counts and removes the slot", async ({ page }) => {
+    const { eventId, organizerKey, slotIds } = await setUp(page.request, "Manage supper", ["Main dish", "Dessert"]);
+    await apiClaim(page.request, slotIds[0], "Ana");
+    const ben = await apiJoin(page.request, slotIds[0], "Ben", "ben@example.com");
+    await page.goto(`/e/${eventId}/manage?key=${organizerKey}`);
+    const main = page.getByTestId("manage-slot").filter({ hasText: "Main dish" });
+    await expect(main).toContainText("1 of 1 claimed");
+    await main.getByRole("button", { name: "Remove" }).click();
+    await expect(main).toHaveCount(0);
+    await expect(page.getByTestId("manage-slot")).toContainText("0 of 1 claimed");
+    const gone = await page.request.delete(`/api/waitlist/${ben.id}`, { headers: { "x-waitlist-key": ben.key } });
+    expect(gone.status()).toBe(404);
   });
 });

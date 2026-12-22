@@ -92,7 +92,7 @@ describe("claims API and the derived count", () => {
     const body = await view();
     const text = JSON.stringify(body);
     expect(typeof body.slots[0].claimed).toBe("number");
-    expect(Object.keys(body.slots[0]).sort()).toEqual(["capacity", "category", "claimed", "claims", "id", "label"]);
+    expect(Object.keys(body.slots[0]).sort()).toEqual(["capacity", "category", "claimed", "claims", "id", "label", "waiting"]);
     expect(text).not.toContain(ana.body.claimKey);
     expect(text).not.toContain(organizerKey);
     expect(text).not.toContain("ana@example.com");

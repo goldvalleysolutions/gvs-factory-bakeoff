@@ -36,7 +36,17 @@ export interface Slot {
   capacity: number;
   claimed: number;
   claims: Claim[];
+  /** How many guests wait for a place on this slot. */
+  waiting: number;
 }
+
+export interface WaitlistEntry {
+  id: string;
+  position: number;
+}
+
+export type ClaimCreated = { claim: Claim; claimKey: string };
+export type WaitlistJoined = { waitlistEntry: WaitlistEntry; waitlistKey: string };
 
 export interface EventInfo {
   id: string;
@@ -75,7 +85,17 @@ export const api = {
     request<void>(`/api/events/${eventId}/slots/${slotId}`, { method: "DELETE", headers: { "x-organizer-key": organizerKey } }),
 
   claimSlot: (slotId: string, input: { guestName: string; dish: string; email?: string }) =>
-    request<{ claim: Claim; claimKey: string }>(`/api/slots/${slotId}/claims`, { method: "POST", body: JSON.stringify(input) }),
+    request<ClaimCreated>(`/api/slots/${slotId}/claims`, { method: "POST", body: JSON.stringify(input) }),
+
+  /** Joins a full slot's waitlist; if a place opened up meanwhile, the server makes a normal claim instead. */
+  joinWaitlist: (slotId: string, input: { guestName: string; dish: string; email: string }) =>
+    request<ClaimCreated | WaitlistJoined>(`/api/slots/${slotId}/claims`, {
+      method: "POST",
+      body: JSON.stringify({ ...input, waitlist: true }),
+    }),
+
+  leaveWaitlist: (entryId: string, waitlistKey: string) =>
+    request<void>(`/api/waitlist/${entryId}`, { method: "DELETE", headers: { "x-waitlist-key": waitlistKey } }),
 
   updateClaim: (claimId: string, claimKey: string, input: { guestName?: string; dish?: string }) =>
     request<{ claim: Claim }>(`/api/claims/${claimId}`, {

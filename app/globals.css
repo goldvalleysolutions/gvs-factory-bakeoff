@@ -122,6 +122,8 @@ select.control option { color: #111; }
   border-top: 1px solid var(--panel-border);
 }
 .slot-label { font-weight: 600; }
+.pill-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.waitlist-note { align-items: center; padding-bottom: var(--space-3); }
 .claim-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; font-size: 14px; color: var(--text-muted); }
 .claim-list li { display: flex; align-items: center; gap: var(--space-2); padding: 2px 0; }
 

@@ -19,11 +19,17 @@ export const createSlotSchema = z.object({
   capacity: z.number().int().min(1).max(50),
 });
 
-export const createClaimSchema = z.object({
-  guestName: text(60),
-  dish: text(100),
-  email: z.email().optional(),
-});
+export const createClaimSchema = z
+  .object({
+    guestName: text(60),
+    dish: text(100),
+    email: z.email().optional(),
+    waitlist: z.boolean().optional(),
+  })
+  .refine((v) => !v.waitlist || v.email !== undefined, {
+    message: "Add your email so we can tell you when a place opens up",
+    path: ["email"],
+  });
 
 export const updateClaimSchema = z
   .object({

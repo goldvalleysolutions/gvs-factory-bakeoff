@@ -27,3 +27,13 @@ export interface ClaimRow {
   claim_key: string;
   created_at: string;
 }
+
+export interface WaitlistEntryRow {
+  id: string;
+  slot_id: string;
+  guest_name: string;
+  dish: string;
+  email: string;
+  waitlist_key: string;
+  created_at: string;
+}

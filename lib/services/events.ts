@@ -3,6 +3,7 @@ import { newId, newKey } from "../keys";
 import { eventsRepo } from "../db/events-repo";
 import { slotsRepo } from "../db/slots-repo";
 import { claimsRepo } from "../db/claims-repo";
+import { waitlistRepo } from "../db/waitlist-repo";
 import type { EventRow } from "../db/types";
 import type { CreateEventInput, UpdateEventInput } from "../validation";
 import { assertOrganizer } from "./access";
@@ -20,6 +21,8 @@ export interface PublicSlot {
   capacity: number;
   claimed: number;
   claims: PublicClaim[];
+  /** How many guests wait for a place. Only the count is public, never who. */
+  waiting: number;
 }
 
 export interface PublicEvent {
@@ -70,7 +73,9 @@ export function updateEvent(id: string, organizerKey: string | null, input: Upda
 export function getEventView(id: string): { event: PublicEvent; slots: PublicSlot[] } {
   const event = getEventOrThrow(id);
   const slots = slotsRepo.listByEvent(id);
-  const claims = claimsRepo.listBySlotIds(slots.map((s) => s.id));
+  const slotIds = slots.map((s) => s.id);
+  const claims = claimsRepo.listBySlotIds(slotIds);
+  const waiting = waitlistRepo.countBySlotIds(slotIds);
   return {
     event: toPublicEvent(event),
     slots: slots.map((s) => {
@@ -85,6 +90,7 @@ export function getEventView(id: string): { event: PublicEvent; slots: PublicSlo
         capacity: s.capacity,
         claimed: slotClaims.length,
         claims: slotClaims,
+        waiting: waiting.get(s.id) ?? 0,
       };
     }),
   };

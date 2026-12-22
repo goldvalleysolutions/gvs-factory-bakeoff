@@ -78,6 +78,7 @@ describe("migration 002: derive the claimed count", () => {
     expect((db.prepare("SELECT name FROM schema_migrations ORDER BY name").all() as { name: string }[]).map((r) => r.name)).toEqual([
       "001_init.sql",
       "002_derive_claimed_count.sql",
+      "003_waitlist.sql",
     ]);
     expect(db.pragma("foreign_key_check")).toEqual([]);
 

@@ -27,6 +27,17 @@ export function ManageEvent({ initial, organizerKey }: { initial: EventView; org
     }
   }
 
+  // A failed removal usually means the list is stale (e.g. the guest already removed it), so refresh then too (AC7).
+  const removeClaim = (claimId: string) =>
+    run(async () => {
+      try {
+        await api.removeClaimAsOrganizer(claimId, organizerKey);
+      } catch (err) {
+        await refresh().catch(() => undefined);
+        throw err;
+      }
+    });
+
   return (
     <>
       <h1 className="hero-title">{view.event.title}</h1>
@@ -93,6 +104,23 @@ export function ManageEvent({ initial, organizerKey }: { initial: EventView; org
             <div>
               <div className="slot-label">{slot.label}</div>
               <div className="faint">{slot.category}</div>
+              {slot.claims.length > 0 && (
+                <ul className="claim-list">
+                  {slot.claims.map((c) => (
+                    <li key={c.id}>
+                      {c.guestName}: {c.dish}
+                      <Button
+                        variant="danger"
+                        type="button"
+                        aria-label={`Remove ${c.guestName}'s claim`}
+                        onClick={() => removeClaim(c.id)}
+                      >
+                        Remove
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             <Pill done={slot.claimed >= slot.capacity}>
               {slot.claimed} of {slot.capacity} claimed

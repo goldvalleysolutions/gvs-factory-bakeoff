@@ -227,3 +227,24 @@ describe("DELETE /api/claims/:claimId promotes", () => {
     expect((await leave(dee.body.waitlistEntry.id, dee.body.waitlistKey)).status).toBe(204);
   });
 });
+
+describe("POST /api/test-hooks/reset", () => {
+  // R9
+  it("clears waiting entries and leaves foreign keys enforced", async () => {
+    const { POST: reset } = await import("@/app/api/test-hooks/reset/route");
+    const saved = process.env.TEST_HOOKS;
+    process.env.TEST_HOOKS = "1";
+    try {
+      await fill();
+      const cy = await waitlist("Cy");
+      expect((await reset()).status).toBe(204);
+      expect((await leave(cy.body.waitlistEntry.id, cy.body.waitlistKey)).status).toBe(404);
+      const db = (await import("@/lib/db/index")).getDb();
+      expect(db.prepare("SELECT COUNT(*) AS n FROM waitlist_entries").get()).toEqual({ n: 0 });
+      expect(db.pragma("foreign_keys", { simple: true })).toBe(1);
+    } finally {
+      if (saved === undefined) delete process.env.TEST_HOOKS;
+      else process.env.TEST_HOOKS = saved;
+    }
+  });
+});

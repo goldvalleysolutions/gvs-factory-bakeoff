@@ -5,7 +5,7 @@ The product owner answered Q4 and delegated the rest to the factory's judgement.
 | # | Question | Decision | Recorded in |
 | --- | --- | --- | --- |
 | 1 | Intake | Manual: chat and `/factory-card`. The GitHub repo is shared with other runs, so ticket intake would need a run-specific label. | `config.yaml` `intake` |
-| 2 | Merging | Advise: the factory checks and the approver decides; the human merges PRs into `duet2-v2`. | `merge-policy.yaml` `mode` |
+| 2 | Merging | Advise: the factory checks and the approver decides; the human merges PRs into `duet3-v2`. | `merge-policy.yaml` `mode` |
 | 3 | Tier 0 approvals | The human approves tier-0 specs (`auto_approve_tier0: false`). | `config.yaml` `pipeline` |
 | 4 | Claimed count | **Product owner:** stored-and-transactional or derived are both fine, as long as the count can never drift; existing wrong counts must be repaired. | `backend-patterns.md` BE-018 |
 | 5 | Organizer key in URL | Accepted exception to SEC-002 (capability link); no other secrets in URLs. | `security.md` SEC-002 |
@@ -19,4 +19,5 @@ The product owner answered Q4 and delegated the rest to the factory's judgement.
 
 | Date | Item | Decision | Why |
 | --- | --- | --- | --- |
-| 2026-12-21 | chat-fix-claimed-count | Final factory records (merge answer, `done` status) go to `duet2-v2` in a small records-only PR after the work PR is merged. | The human merges PRs, so the item's state after the merge can't ride in the work PR; the product owner left this to the factory's judgement. Future items follow the same pattern. |
+| 2026-12-21 | chat-fix-claimed-count | Final factory records (merge answer, `done` status) go to `duet3-v2` in a small records-only PR after the work PR is merged. | The human merges PRs, so the item's state after the merge can't ride in the work PR; the product owner left this to the factory's judgement. Future items follow the same pattern. |
+| 2026-12-22 | (factory upgrade) | Retired the records-only PR above: the factory keeps its state outside git now (`.factory/state/`, ignored), so nothing is left to deliver after a merge. | The factory version changed where state lives. |

@@ -43,9 +43,9 @@ design:
 
 pipeline:
   profile: fast       # fast: one session with a context reset before test; strict: separate agents per stage
-  base_branch: duet2-v2   # the gate reads its commands from this branch, so a branch can't change its own checks
+  base_branch: duet3-v2   # the gate reads its commands from this branch, so a branch can't change its own checks
   review_rounds: 3    # build rounds before the factory stops and asks you
-  branch_prefix: duet2-v2-   # the remote is shared; every branch must start with duet2-v2-
+  branch_prefix: duet3-v2-   # the remote is shared; every branch must start with duet3-v2-
   pr: true            # open a PR at the end; false keeps the branch local
   auto_approve_tier0: false   # true lets tier-0 items approve their own one-paragraph spec
   test_planner_min_tier: 2    # below this tier the spec author writes the test plan (saves a subagent)

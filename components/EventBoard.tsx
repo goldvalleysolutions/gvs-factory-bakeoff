@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, type EventView, type Slot } from "@/lib/api-client";
+import { api, ApiError, type Claim, type EventView, type Slot } from "@/lib/api-client";
 import { claimKeys } from "@/lib/claim-keys";
 import { CATEGORIES } from "@/lib/validation";
 import { formatWhen } from "@/lib/format";
@@ -9,11 +9,15 @@ import { Panel } from "./Panel";
 import { Pill } from "./Pill";
 import { Button } from "./Button";
 import { ClaimForm } from "./ClaimForm";
+import { ClaimEditForm } from "./ClaimEditForm";
+import { CopyLink } from "./CopyLink";
 
 export function EventBoard({ initial }: { initial: EventView }) {
   const [view, setView] = useState(initial);
   const [openSlot, setOpenSlot] = useState<string | null>(null);
   const [mine, setMine] = useState<Set<string>>(new Set());
+  const [editing, setEditing] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState<{ slotId: string; message: string } | null>(null);
 
   const refresh = async () => setView(await api.getEvent(initial.event.id));
 
@@ -24,11 +28,23 @@ export function EventBoard({ initial }: { initial: EventView }) {
     setMine(new Set(ids));
   }, [view]);
 
-  async function removeClaim(claimId: string) {
+  async function removeClaim(slotId: string, claimId: string) {
     const key = claimKeys.get(claimId);
-    if (!key) return;
-    await api.removeClaim(claimId, key);
+    setRemoveError(null);
+    if (!key) {
+      // Keys are only forgotten on removal, so another tab removed this claim already.
+      setRemoveError({ slotId, message: "That claim was already removed." });
+      await refresh();
+      return;
+    }
+    try {
+      await api.removeClaim(claimId, key);
+    } catch (err) {
+      setRemoveError({ slotId, message: err instanceof ApiError ? err.message : "Couldn't remove your claim. Try again." });
+      if (!(err instanceof ApiError && err.code === "NOT_FOUND")) return;
+    }
     claimKeys.forget(claimId);
+    if (editing === claimId) setEditing(null);
     await refresh();
   }
 
@@ -68,7 +84,14 @@ export function EventBoard({ initial }: { initial: EventView }) {
                   setOpenSlot(null);
                   await refresh();
                 }}
-                onRemove={removeClaim}
+                onRemove={(claimId) => removeClaim(slot.id, claimId)}
+                removeError={removeError?.slotId === slot.id ? removeError.message : null}
+                editing={editing}
+                onEdit={setEditing}
+                onEdited={async () => {
+                  setEditing(null);
+                  await refresh();
+                }}
               />
             ))}
           </div>
@@ -86,6 +109,10 @@ function SlotRow({
   onClose,
   onClaimed,
   onRemove,
+  removeError,
+  editing,
+  onEdit,
+  onEdited,
 }: {
   slot: Slot;
   mine: Set<string>;
@@ -94,8 +121,13 @@ function SlotRow({
   onClose: () => void;
   onClaimed: () => void;
   onRemove: (claimId: string) => void;
+  removeError: string | null;
+  editing: string | null;
+  onEdit: (claimId: string | null) => void;
+  onEdited: () => void;
 }) {
   const full = slot.claimed >= slot.capacity;
+  const editingClaim = slot.claims.find((c) => c.id === editing && mine.has(c.id));
   return (
     <div data-testid="slot" data-slot-id={slot.id}>
       <div className="slot-row">
@@ -104,8 +136,13 @@ function SlotRow({
           {slot.claims.length > 0 && (
             <ul className="claim-list">
               {slot.claims.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} data-claim-id={c.id}>
                   {c.guestName}: {c.dish}
+                  {mine.has(c.id) && editing !== c.id && (
+                    <Button variant="ghost" type="button" onClick={() => onEdit(c.id)}>
+                      Edit
+                    </Button>
+                  )}
                   {mine.has(c.id) && (
                     <Button variant="danger" type="button" onClick={() => onRemove(c.id)}>
                       Remove my claim
@@ -129,7 +166,21 @@ function SlotRow({
           )}
         </div>
       </div>
+      {removeError && <p className="error-text">{removeError}</p>}
+      {editingClaim && <EditPanel claim={editingClaim} onSaved={onEdited} onCancel={() => onEdit(null)} />}
       {open && <ClaimForm slotId={slot.id} onDone={onClaimed} onCancel={onClose} />}
     </div>
+  );
+}
+
+function EditPanel({ claim, onSaved, onCancel }: { claim: Claim; onSaved: () => void; onCancel: () => void }) {
+  const key = claimKeys.get(claim.id);
+  if (!key) return null;
+  const link = `${window.location.origin}/c/${claim.id}?key=${encodeURIComponent(key)}`;
+  return (
+    <ClaimEditForm key={claim.id} claim={claim} claimKey={key} onSaved={onSaved} onCancel={onCancel}>
+      <CopyLink label="Your private link" url={link} />
+      <p className="faint">Open this link on any device to change or remove your claim. Keep it to yourself.</p>
+    </ClaimEditForm>
   );
 }

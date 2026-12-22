@@ -1,0 +1,102 @@
+# gvs-factory project profile. Written by /factory-initialize; change it with /factory-update.
+version: 1
+
+project:
+  name: "potluck"     # filled in by /factory-initialize
+  repos:              # one entry for a single repo; several for a multi-repo workspace
+    - path: .
+      role: app
+
+commands:             # what the developer and tester run; detected at initialize
+  install: npm ci
+  lint: npm run lint
+  typecheck: npm run typecheck
+  test: npm test
+  e2e: npm run test:e2e
+  build: npm run build
+  coverage: ""
+  audit: npm audit --audit-level=high
+  secrets: gitleaks detect --no-banner --redact
+
+intake:
+  # Assumption at initialize (2026-12-22, product owner delegated the call): manual intake; no ticket system named.
+  mode: manual        # manual: requests come in through chat or /factory-card; tickets: the factory pulls ready tickets
+  sources: [chat]     # chat | file | trello | github | jira | linear | obsidian (see references/intake-sources.md)
+  ready: ""           # what marks a ticket ready: a Trello list, a GitHub label, a Jira status or JQL, a Linear state
+  in_progress: ""     # where the factory moves a ticket it picks up (list, label or status); empty leaves it
+  review: ""          # where it moves a ticket whose PR is open
+  trello:
+    board: ""
+  github:
+    repo: ""          # owner/name; issues read with gh
+  jira:
+    site: ""          # e.g. yourcompany.atlassian.net
+    project: ""
+  linear:
+    team: ""
+  obsidian:
+    board: ""         # path to the Markdown board file
+  readiness_threshold: 7   # of 8 checklist points
+
+design:
+  figma: ""           # file URL; read through the host's Figma MCP when present
+  style_guide: knowledge/ui-style.md   # project source: docs/style-guide.md
+
+pipeline:
+  profile: fast       # fast: one session with a context reset before test; strict: separate agents per stage
+  base_branch: duet4-v2   # the gate reads its commands from this branch, so a branch can't change its own checks
+  review_rounds: 3    # rounds before the factory stops and asks you: one full round, then rework rounds scoped to what failed
+  branch_prefix: duet4-v2-
+  pr: true            # hand the change over for delivery at the end (the harness opens the PR); false keeps the branch local
+  # Assumption at initialize: the product owner approves every spec, tier 0 included.
+  auto_approve_tier0: false   # true lets tier-0 items approve their own one-paragraph spec
+  test_planner_min_tier: 2    # below this tier the spec author writes the test plan (saves a subagent)
+  wip_limit: 2        # /factory-run starts no new ticket while this many items wait on you (0: no limit)
+  protected_paths:    # the gate fails a branch that changes these; change them on the base branch with /factory-update
+    - .factory/config.yaml
+    - .factory/merge-policy.yaml
+    - .factory/knowledge/**
+
+# Standards shared across projects, kept in another repo. /factory-initialize copies each file into
+# knowledge/shared/ with the commit it came from; /factory-reinitialize refreshes them. For example:
+#   - repo: goldvalleysolutions/gvs-factory
+#     ref: main
+#     paths: [standards/bot-architecture.md, standards/definition-of-done.md]
+shared_standards: []
+
+models:               # model size per stage; each host maps sizes to its own models (see references/host-contract.md)
+  intake: medium
+  readiness: small
+  spec: large
+  build: large
+  test: medium
+  review: medium      # small for tier 0-1 with no surfaces
+  approver: medium
+
+review:               # extra review passes, chosen by the surfaces intake records
+  always: [conventions]
+  surfaces:
+    ui: [ux, ui]
+    security: [security]
+    payments: [security]
+    data: [data]
+    infra: [infra]
+  skeptic_min_tier: 2
+
+budget:               # USD per work item, by tier. Approving the spec approves its estimate.
+  tier0: 1
+  tier1: 4
+  tier2: 12
+  tier3: 30
+  warn_at: 1.0
+  stop_at: 1.5
+
+environments:         # used by /factory-ship and post-deploy /factory-test
+  staging:
+    url: ""
+    deploy: ""        # command or "manual"
+    health: ""        # URL that returns 200 when up
+
+messaging:
+  # Decided by the host. The factory writes its state and questions.md; the host relays them (HARNESS.md).
+  host: auto          # auto | claude-code | grok-build | grokbot | cursor

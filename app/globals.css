@@ -136,6 +136,8 @@ select.control option { color: #111; }
 
 /* A long unbroken word (a pasted URL as a dish) wraps instead of widening the page. */
 body { overflow-wrap: anywhere; }
+/* Buttons keep their words whole, so flex can't squeeze them below their label width. */
+.btn { overflow-wrap: normal; }
 
 /* Phones (375px and up): stacked slot rows, full-width fields, 44px tap targets, 16px inputs so iOS doesn't zoom. */
 @media (max-width: 640px) {

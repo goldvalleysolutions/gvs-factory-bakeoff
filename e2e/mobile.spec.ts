@@ -204,5 +204,16 @@ test.describe("on a desktop", () => {
     expect(button.y).toBeLessThan(row.y + row.height);
     expect(button.width).toBeLessThan(row.width / 2);
     expect(button.height).toBeLessThan(44);
+
+    // The viewer's own claim: its Edit button stays on one line, under 44px (R1).
+    await slot.getByRole("button", { name: "I'll bring this" }).click();
+    const form = page.getByRole("form", { name: "Claim this slot" });
+    await form.getByLabel("Your name").fill("Ana");
+    await form.getByLabel("What you'll bring").fill("Lasagna");
+    await form.getByRole("button", { name: "Sign me up" }).click();
+    const edit = slot.getByRole("listitem").filter({ hasText: "Ana: Lasagna" }).getByRole("button", { name: "Edit" });
+    await expect(edit).toBeVisible();
+    const editBox = await box(edit);
+    expect(editBox.height).toBeLessThan(44);
   });
 });

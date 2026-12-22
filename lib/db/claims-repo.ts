@@ -28,6 +28,15 @@ export const claimsRepo = {
     return row.n;
   },
 
+  /** Updates the given fields; undefined fields keep their value. */
+  update(id: string, fields: { guest_name?: string; dish?: string }): void {
+    getDb()
+      .prepare(
+        `UPDATE claims SET guest_name = COALESCE(@guest_name, guest_name), dish = COALESCE(@dish, dish) WHERE id = @id`,
+      )
+      .run({ id, guest_name: fields.guest_name ?? null, dish: fields.dish ?? null });
+  },
+
   delete(id: string): void {
     getDb().prepare("DELETE FROM claims WHERE id = ?").run(id);
   },

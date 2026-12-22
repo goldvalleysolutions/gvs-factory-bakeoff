@@ -14,7 +14,6 @@ export interface SlotRow {
   category: string;
   label: string;
   capacity: number;
-  claimed_count: number;
   position: number;
   created_at: string;
 }

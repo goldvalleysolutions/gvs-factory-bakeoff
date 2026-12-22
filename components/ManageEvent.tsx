@@ -97,7 +97,7 @@ export function ManageEvent({ initial, organizerKey }: { initial: EventView; org
             <Pill done={slot.claimed >= slot.capacity}>
               {slot.claimed} of {slot.capacity} claimed
             </Pill>
-            <div>
+            <div className="slot-action">
               <Button variant="danger" type="button" onClick={() => run(() => api.removeSlot(id, slot.id, organizerKey))}>
                 Remove
               </Button>

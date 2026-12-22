@@ -201,7 +201,7 @@ function SlotRow({
           </Pill>
           {slot.waiting > 0 && <Pill>{slot.waiting} waiting</Pill>}
         </div>
-        <div>
+        <div className="slot-action">
           {!full && !open && (
             <Button type="button" variant="ghost" onClick={onOpen}>
               I&apos;ll bring this

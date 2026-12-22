@@ -133,3 +133,27 @@ select.control option { color: #111; }
 .notice { padding: var(--space-3); border-radius: var(--radius-control); background: rgb(var(--gold-rgb) / 0.1); border: 1px solid rgb(var(--gold-rgb) / 0.4); }
 .error-text { color: var(--danger); font-size: 14px; }
 .flush { margin: 0; }
+
+/* A long unbroken word (a pasted URL as a dish) wraps instead of widening the page. */
+body { overflow-wrap: anywhere; }
+/* Buttons keep their words whole, so flex can't squeeze them below their label width. */
+.btn { overflow-wrap: normal; }
+
+/* Phones (375px and up): stacked slot rows, full-width fields, 44px tap targets, 16px inputs so iOS doesn't zoom. */
+@media (max-width: 640px) {
+  .page { padding: var(--space-5) var(--space-4); }
+  .nav { padding: var(--space-3) var(--space-4); }
+  .panel { padding: var(--space-4); }
+
+  .hero-title { font-size: 30px; }
+  .hero-sub { font-size: 16px; margin-bottom: var(--space-5); }
+
+  .btn { min-height: 44px; }
+  .control, .link-box .control { min-height: 44px; font-size: 16px; }
+
+  .row > .field { flex: 1 1 100%; }
+  .claim-list li { flex-wrap: wrap; }
+
+  .slot-row { grid-template-columns: 1fr; gap: var(--space-2); }
+  .slot-action .btn { width: 100%; }
+}

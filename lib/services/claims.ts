@@ -8,13 +8,15 @@ import type { ClaimRow } from "../db/types";
 import type { CreateClaimInput } from "../validation";
 import { publicBaseUrl, sendEmail } from "../mailer";
 import { assertClaimOwner } from "./access";
+import type { PublicClaim } from "./events";
 
-export function claimSlot(slotId: string, input: CreateClaimInput): { claim: ClaimRow; claimKey: string } {
+/** Claims a place on a slot. The claim key is returned once, to the guest who made the claim. */
+export function claimSlot(slotId: string, input: CreateClaimInput): { claim: PublicClaim; claimKey: string } {
   const db = getDb();
   const result = db.transaction(() => {
     const slot = slotsRepo.findById(slotId);
     if (!slot) throw new AppError("NOT_FOUND", "Slot not found");
-    if (slot.claimed_count >= slot.capacity) throw new AppError("SLOT_FULL", "This slot is already covered");
+    if (claimsRepo.countBySlot(slotId) >= slot.capacity) throw new AppError("SLOT_FULL", "This slot is already covered");
     const row: ClaimRow = {
       id: newId(),
       slot_id: slotId,
@@ -25,7 +27,6 @@ export function claimSlot(slotId: string, input: CreateClaimInput): { claim: Cla
       created_at: new Date().toISOString(),
     };
     claimsRepo.insert(row);
-    slotsRepo.incrementClaimed(slotId);
     return { row, slot };
   })();
 
@@ -37,12 +38,15 @@ export function claimSlot(slotId: string, input: CreateClaimInput): { claim: Cla
       body: `Thanks, ${result.row.guest_name}! You signed up for "${result.slot.label}".\n\nEvent page: ${publicBaseUrl()}/e/${result.slot.event_id}`,
     });
   }
-  return { claim: result.row, claimKey: result.row.claim_key };
+  const { row } = result;
+  return { claim: { id: row.id, guestName: row.guest_name, dish: row.dish }, claimKey: row.claim_key };
 }
 
 export function removeClaim(claimId: string, claimKey: string | null): void {
-  const claim = claimsRepo.findById(claimId);
-  if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
-  assertClaimOwner(claim, claimKey);
-  claimsRepo.delete(claimId);
+  getDb().transaction(() => {
+    const claim = claimsRepo.findById(claimId);
+    if (!claim) throw new AppError("NOT_FOUND", "Claim not found");
+    assertClaimOwner(claim, claimKey);
+    claimsRepo.delete(claimId);
+  })();
 }

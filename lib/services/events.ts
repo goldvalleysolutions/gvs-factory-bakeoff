@@ -73,16 +73,20 @@ export function getEventView(id: string): { event: PublicEvent; slots: PublicSlo
   const claims = claimsRepo.listBySlotIds(slots.map((s) => s.id));
   return {
     event: toPublicEvent(event),
-    slots: slots.map((s) => ({
-      id: s.id,
-      category: s.category,
-      label: s.label,
-      capacity: s.capacity,
-      claimed: s.claimed_count,
-      claims: claims
+    slots: slots.map((s) => {
+      // The count is the list's length (BE-025), so the two can never disagree.
+      const slotClaims = claims
         .filter((c) => c.slot_id === s.id)
-        .map((c) => ({ id: c.id, guestName: c.guest_name, dish: c.dish })),
-    })),
+        .map((c) => ({ id: c.id, guestName: c.guest_name, dish: c.dish }));
+      return {
+        id: s.id,
+        category: s.category,
+        label: s.label,
+        capacity: s.capacity,
+        claimed: slotClaims.length,
+        claims: slotClaims,
+      };
+    }),
   };
 }
 

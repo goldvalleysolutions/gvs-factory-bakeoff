@@ -23,6 +23,11 @@ export const claimsRepo = {
       .all(...slotIds) as ClaimRow[];
   },
 
+  countBySlot(slotId: string): number {
+    const row = getDb().prepare("SELECT COUNT(*) AS n FROM claims WHERE slot_id = ?").get(slotId) as { n: number };
+    return row.n;
+  },
+
   delete(id: string): void {
     getDb().prepare("DELETE FROM claims WHERE id = ?").run(id);
   },

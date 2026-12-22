@@ -8,10 +8,13 @@ import { GET as getEvent } from "@/app/api/events/[id]/route";
 
 let eventId: string;
 let slotId: string;
+let organizerKey: string;
 
 beforeEach(() => {
   useFreshTestDb();
-  const { event, organizerKey } = createEvent({ title: "Potluck", startsAt: "2026-07-04" });
+  const created = createEvent({ title: "Potluck", startsAt: "2026-07-04" });
+  const { event } = created;
+  organizerKey = created.organizerKey;
   eventId = event.id;
   slotId = addSlot(event.id, organizerKey, { category: "main", label: "Main dish", capacity: 2 }).id;
 });
@@ -91,13 +94,16 @@ describe("claims API and the derived count", () => {
     expect(typeof body.slots[0].claimed).toBe("number");
     expect(Object.keys(body.slots[0]).sort()).toEqual(["capacity", "category", "claimed", "claims", "id", "label"]);
     expect(text).not.toContain(ana.body.claimKey);
+    expect(text).not.toContain(organizerKey);
     expect(text).not.toContain("ana@example.com");
     expect(text).not.toContain("claimed_count");
   });
 
   // R3
   it("rejects an unknown slot and an invalid body without inserting", async () => {
-    expect((await claim("Ana", undefined, "no-such-slot")).status).toBe(404);
+    const unknown = await claim("Ana", undefined, "no-such-slot");
+    expect(unknown.status).toBe(404);
+    expect(unknown.body.error.code).toBe("NOT_FOUND");
     const bad = await claim("Ana", { guestName: "" });
     expect(bad.status).toBe(400);
     expect(bad.body.error.code).toBe("VALIDATION_FAILED");

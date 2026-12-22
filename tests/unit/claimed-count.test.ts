@@ -123,6 +123,8 @@ describe("claimed count (BE-025)", () => {
     expect(getEventView(eventId).slots).toEqual([]);
     const slotId = addSlot(eventId, organizerKey, { category: "main", label: "Main", capacity: 2 }).id;
     expect(slotView(slotId)).toMatchObject({ claimed: 0, claims: [] });
+    const second = addSlot(eventId, organizerKey, { category: "side", label: "Side", capacity: 1 }).id;
+    expect(getEventView(eventId).slots.map((s) => s.id)).toEqual([slotId, second]); // added in order
   });
 
   // R4
